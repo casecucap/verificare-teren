@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0A0C0B">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Verificare pe teren</title>
+<style>
+:root{--negru:#0A0C0B;--verde:#11DA1B;--teal:#009688;--text:#F3F6F4;--text2:#A7B2AC;--card:#111514;--linie:#252C28;--rosu:#FF7A6B;--galben:#FFC857;--gri:#3A443F;--albastru:#6FB1FF}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--negru);color:var(--text);font:500 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+h1{font-size:18px;margin:0}h2{font-size:15px;margin:18px 0 8px;color:var(--verde);letter-spacing:.08em;text-transform:uppercase}
+#sus{position:sticky;top:0;z-index:5;background:var(--negru);border-bottom:1px solid var(--linie);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+#sus small{color:var(--text2);font-size:13px}
+#corp{padding:6px 12px 190px}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:#0d100f;border-top:1px solid var(--linie);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{height:60px;font-size:14px;font-weight:700;color:var(--text2)}
+#nav button.activ{color:var(--negru);background:linear-gradient(115deg,var(--verde),var(--teal))}
+.card{background:var(--card);border:1px solid var(--linie);border-radius:14px;padding:12px;margin:10px 0}
+.rand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.intre{justify-content:space-between}
+.cip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--gri);font-weight:600;font-size:15px;background:#0d100f}
+.cip.ales{background:var(--verde);color:var(--negru);border-color:var(--verde)}
+.cip.mic{min-height:36px;padding:4px 10px;font-size:13px}
+.btn{min-height:56px;border-radius:14px;padding:10px 14px;font-weight:800;font-size:17px;width:100%;background:#1b211f;border:1px solid var(--gri)}
+.btn.v{background:var(--verde);color:var(--negru);border-color:var(--verde)}
+.btn.r{background:var(--rosu);color:var(--negru);border-color:var(--rosu)}
+.btn.g{background:#2a322f}
+.btn.foto{background:#fff;color:#000}
+.trei{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.doi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grila{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.pct{position:relative;height:68px;border-radius:12px;background:#1b211f;border:2px solid var(--gri);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pct small{font-size:11px;font-weight:600;color:var(--text2)}
+.pct.ok{background:#0f3d14;border-color:var(--verde)}
+.pct.p1{background:#5a1d16;border-color:var(--rosu)}
+.pct.p2{background:#57430f;border-color:var(--galben)}
+.pct.p3{background:#143a57;border-color:var(--albastru)}
+.pct.nu{background:repeating-linear-gradient(45deg,#1b211f,#1b211f 6px,#2a322f 6px,#2a322f 12px);border-style:dashed}
+.pct .nrf{position:absolute;top:2px;right:5px;font-size:11px;color:var(--text)}
+.pct.curent{outline:3px solid #fff}
+.num{display:inline-flex;align-items:center;gap:4px}
+.num button{width:44px;height:44px;border-radius:10px;background:#1b211f;border:1px solid var(--gri);font-size:22px;font-weight:800}
+.num b{min-width:26px;text-align:center}
+.eti{font-size:12px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
+#foaie{position:fixed;left:0;right:0;bottom:60px;z-index:7;background:#151a18;border-top:2px solid var(--verde);border-radius:18px 18px 0 0;padding:12px 12px 14px;max-height:78vh;overflow:auto;display:none}
+#foaie.deschis{display:block}
+#foaie h3{margin:0;font-size:19px}
+.lista button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;min-height:52px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#1b211f;border:1px solid var(--gri);font-size:15px}
+.pr{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#000}
+.pr.p1{background:var(--rosu)}.pr.p2{background:var(--galben)}.pr.p3{background:var(--albastru)}
+.mini{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
+.mini img{height:64px;border-radius:8px}
+.orizontal{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.orizontal .cip{flex:none}
+.bifa{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:12px;background:#1b211f;border:1px solid var(--gri);min-height:56px}
+.bifa.da{border-color:var(--verde);background:#0f3d14}
+.bifa i{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--text2);font-style:normal;display:grid;place-items:center;font-weight:900}
+.bifa.da i{background:var(--verde);color:#000;border-color:var(--verde)}
+.atentie{border-color:var(--galben)}
+input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(--gri);background:#0d100f;color:var(--text);font:inherit;padding:0 12px}
+.bara{height:8px;border-radius:4px;background:#1b211f;overflow:hidden}.bara i{display:block;height:100%;background:var(--verde)}
+.gri{color:var(--text2)}.mic{font-size:13px}
+.val{display:block;font-size:12px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase}
+.val input{display:block;width:100%;height:52px;margin-top:4px;border-radius:10px;border:1px solid var(--gri);background:#0d100f;color:var(--text);font:800 20px system-ui;padding:0 12px}
+</style>
+</head>
+<body>
+<div id="sus"><div><h1 id="titlu">Verificare</h1><small id="subt"></small></div><small id="stare"></small></div>
+<div id="corp"></div>
+<div id="foaie"></div>
+<div id="nav">
+  <button data-tab="casa">Casa</button><button data-tab="tablou">Tablou</button><button data-tab="traseu">Traseu</button><button data-tab="export">Export</button>
+</div>
+<input id="cam" type="file" accept="image/*" capture="environment" hidden>
+<script>
+"use strict";
+/* Pagina de teren pentru verificarea instalației electrice. Datele rămân pe telefon
+   (localStorage pentru fișă, IndexedDB pentru poze). Nu trimite nimic nicăieri. */
+const CHEIE = "verificare_teren_v1";
+const VERSIUNE = "2026-12-28.1";   /* aceeași ca în sw.js */
+const TIPURI = {T:"Tablou / alimentare", P:"Priză", L:"Corp de iluminat", I:"Întrerupător", A:"Aparat fix", E:"Echipotențializare"};
+const SABLOANE = [
+  ["Living","LIV",{P:6,L:4,I:3}],["Bucătărie","BUC",{P:8,L:3,I:2,A:3}],["Dormitor","D",{P:5,L:2,I:2}],
+  ["Baie","B",{P:2,L:2,I:1,A:1,E:1}],["Hol","HOL",{P:2,L:2,I:2}],["Scară","SCA",{P:1,L:2,I:2}],
+  ["Birou","BIR",{P:5,L:2,I:1}],["Cameră tehnică","TEH",{P:3,L:1,I:1,A:2,E:1}],["Garaj","GAR",{P:3,L:2,I:1}],
+  ["Dressing","DRS",{P:1,L:1,I:1}],["Exterior","EXT",{P:2,L:4,I:1}]
+];
+const DEMO = [["Hol parter","HOL",{P:2,L:2,I:2}],["Living","LIV",{P:8,L:5,I:3}],["Bucătărie","BUC",{P:9,L:3,I:2,A:3}],
+  ["Baie parter","B1",{P:2,L:2,I:1,A:1,E:1}],["Cameră tehnică","TEH",{P:3,L:1,I:1,A:2,E:1}],["Birou","BIR",{P:5,L:2,I:1}],
+  ["Scară","SCA",{P:1,L:2,I:2}],["Hol etaj","HE",{P:2,L:2,I:2}],["Dormitor 1","D1",{P:6,L:3,I:2}],["Dormitor 2","D2",{P:5,L:2,I:2}],
+  ["Dormitor 3","D3",{P:5,L:2,I:2}],["Baie etaj","B2",{P:3,L:3,I:1,A:1,E:1}],["Dressing","DRS",{P:1,L:1,I:1}],
+  ["Exterior","EXT",{P:4,L:4,I:1}],["Garaj","GAR",{P:4,L:2,I:1}]];
+/* Lista de constatări: id, text, tipuri de punct, prioritatea propusă. Remedierea și codul de manoperă
+   le pune scriptul de raport (catalog_constatari.json), nu telefonul. */
+const CONST = [
+  ["t-fara-ddr","Circuit de prize fără protecție diferențială","T",1],
+  ["t-incalzire","Urme de încălzire la borne sau la aparate","T",1],
+  ["t-sectiune","Protecție prea mare pentru secțiunea conductorului","T",1],
+  ["t-parti-active","Părți active accesibile (mască sau obturatoare lipsă)","T",1],
+  ["t-n-pe","Nul și protecție legate neclar sau pe aceeași bară","T",2],
+  ["t-nemarcat","Circuite nemarcate, fără schemă","T",3],
+  ["t-fara-spd","Fără descărcător de supratensiuni","T",3],
+  ["t-fara-afdd","Circuitele dormitoarelor fără AFDD","T",3],
+  ["pp-lipsa","Priza de pământ lipsește sau nu e accesibilă","T",1],
+  ["pp-coroziune","Conductorul de legare la pământ corodat sau slăbit","T",2],
+  ["pz-ars","Priză cu urme de încălzire sau arsură","P",1],
+  ["pz-pe-intrerupt","Conductorul de protecție întrerupt la priză","P",1],
+  ["pz-fara-pe","Priză fără contact de protecție","P",2],
+  ["pz-slabita","Priză slăbită în doză sau cu rama spartă","P",2],
+  ["pz-ip","Priză nepotrivită zonei (baie, exterior)","P",2],
+  ["l-conex","Legături improvizate la corp (răsucite, bandă)","L",1],
+  ["l-fara-pe","Corp metalic fără legătură de protecție","L",1],
+  ["l-ip","Corp nepotrivit zonei (baie, exterior)","L",2],
+  ["l-deteriorat","Corp deteriorat sau dulie arsă","L",2],
+  ["i-incalzire","Întrerupător cu urme de încălzire","I",1],
+  ["i-nul","Întrerupătorul întrerupe nulul, nu faza","I",2],
+  ["i-slabit","Întrerupător slăbit sau spart","I",2],
+  ["a-fara-pe","Aparat fix fără legătură de protecție","A",1],
+  ["a-cablu","Cablu de alimentare deteriorat sau prelungitor permanent","A",2],
+  ["e-lipsa","Legătura de echipotențializare lipsește","E",2],
+  ["e-slabita","Legătura de echipotențializare întreruptă sau slăbită","E",2],
+  ["d-doza","Doză cu legături răsucite, izolate cu bandă","PLIAE",1],
+  ["d-izolatie","Conductor sau cablu cu izolația deteriorată","TPLIAE",1]
+];
+const MOTIVE = ["Mobilă în față","Fără acces","Aparat care nu poate fi oprit","Ocupantul nu a fost de acord","Prea sus, fără scară","Alt motiv"];
+const ETAPE = [
+  {id:"vizual", nume:"1 · Sosire și vizual", sub:"instalația rămâne sub tensiune; nu se desface nimic sub tensiune", bife:[
+    ["anunt","Am spus ocupanților ce urmează și că se oprește curentul"],
+    ["poze_tablou","Tablou fotografiat: închis, deschis, fără mască"]]},
+  {id:"fara", nume:"2 · Fără tensiune", sub:"continuitate PE, echipotențializare, izolație", bife:[
+    ["general_deschis","Întrerupătorul general deschis și asigurat împotriva reconectării"],
+    ["lipsa_tensiune","Lipsa tensiunii verificată cu aparatul, acolo unde lucrez"],
+    ["sensibile","Aparatele sensibile scoase din priză sau deconectate, înainte de izolație"]]},
+  {id:"sub", nume:"3 · Sub tensiune", sub:"Zs, Zline, diferențiale, polaritate, ordinea fazelor", bife:[
+    ["anunt_ddr","Am anunțat ocupanții înainte de testul diferențialelor"],
+    ["aparate_oprite","Calculatoarele și aparatele care nu suportă întreruperi sunt oprite corect"]]},
+  {id:"final", nume:"4 · Plecare", sub:"totul repus cum a fost", bife:[
+    ["rearmat","Toate protecțiile rearmate, aparatele reconectate"],
+    ["predat","Ocupanții știu că am terminat și ce am găsit grav, dacă e cazul"]]}
+];
+const DEST = ["Iluminat","Prize","Bucătărie","Baie","Cuptor","Plită","Mașină de spălat","Boiler","Centrală","Aer condiționat","Exterior","Garaj","Rezervă","Necunoscut"];
+const CURBE = ["B","C","D","Fuzibil","?"], INURI = ["6","10","13","16","20","25","32","40","63"], SECT = ["1,5","2,5","4","6","10","?"];
+const DDR = ["Fără","30 mA AC","30 mA A","30 mA F","30 mA B","300 mA","Comun pe grup"];
+
+let S = incarca() || nou();
+if(typeof S.circ !== "object" || !S.circ) S.circ = {};   // circuitul care „rămâne”, pe fel de punct
+let tab = S.camere.length ? "traseu" : "casa", curent = null, panou = "";
+const $ = s => document.querySelector(s), corp = $("#corp"), foaie = $("#foaie");
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const acum = () => new Date().toISOString();
+
+function nou(){ return {v:1, lucrare:{id:"", data:new Date().toISOString().slice(0,10), tip:"Casă", cumparare:false, alim:"", schema:""},
+  camere:[], circuite:[], puncte:[], poze:[], jurnal:[], sig:{}, etapa:"vizual", circ:{}, sosire:"", plecare:"", nrf:0, tastez:false}; }
+function incarca(){ try { return JSON.parse(localStorage.getItem(CHEIE)); } catch(e){ return null; } }
+function salveaza(){ try { localStorage.setItem(CHEIE, JSON.stringify(S)); $("#stare").textContent = "salvat " + new Date().toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}); }
+  catch(e){ $("#stare").textContent = "NESALVAT: memoria e plină"; } }
+function log(cod, ev){ S.jurnal.push({t:acum(), cod, ev}); }
+
+/* ---------- poze: IndexedDB ---------- */
+let db = null; const pozeRAM = {};
+function deschideDB(){ return new Promise(ok => { try { const r = indexedDB.open(CHEIE, 1);
+  r.onupgradeneeded = () => r.result.createObjectStore("poze"); r.onsuccess = () => { db = r.result; ok(); }; r.onerror = () => ok(); } catch(e){ ok(); } }); }
+function punePoza(id, blob){ pozeRAM[id] = blob; return new Promise(ok => { if(!db) return ok(); const t = db.transaction("poze","readwrite"); t.objectStore("poze").put(blob, id); t.oncomplete = ok; t.onerror = ok; }); }
+function iaPoza(id){ return new Promise(ok => { if(pozeRAM[id]) return ok(pozeRAM[id]); if(!db) return ok(null); const r = db.transaction("poze").objectStore("poze").get(id); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); }); }
+function stergePoze(){ return new Promise(ok => { for(const k in pozeRAM) delete pozeRAM[k]; if(!db) return ok(); const t = db.transaction("poze","readwrite"); t.objectStore("poze").clear(); t.oncomplete = ok; t.onerror = ok; }); }
+function micsoreaza(fisier){ return new Promise((ok, nu) => { const img = new Image(), u = URL.createObjectURL(fisier);
+  img.onload = () => { const m = 1600, k = Math.min(1, m / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(u); c.toBlob(b => b ? ok(b) : nu("conversie"), "image/jpeg", 0.8); };
+  img.onerror = () => { URL.revokeObjectURL(u); nu("imagine"); }; img.src = u; }); }
+async function adaugaPoza(fisier, cod){ let blob; try { blob = await micsoreaza(fisier); } catch(e){ blob = fisier; }
+  S.nrf++; const id = "F" + String(S.nrf).padStart(3, "0"); await punePoza(id, blob);
+  S.poze.push({id, cod, t:acum()}); const p = punct(cod); if(p) p.poze.push(id); log(cod, "poza " + id); salveaza(); return id; }
+$("#cam").addEventListener("change", async e => { const f = e.target.files[0]; e.target.value = ""; if(!f || !curent) return; await adaugaPoza(f, curent); deseneaza(); });
+
+/* ---------- casa ---------- */
+const punct = cod => S.puncte.find(p => p.cod === cod);
+const nr = t => { const x = parseFloat(String(t ?? "").replace(",", ".")); return isFinite(x) ? x : null; };
+/* Priza de Zs a unui circuit: cea aleasă de mână; altfel cea cu R PE tastată cea mai mare (cea mai îndepărtată electric). */
+function prizaZs(circ){ const l = S.puncte.filter(p => p.tip === "P" && p.circ === circ), a = l.find(p => p.zs); if(a) return a;
+  const mare = k => l.filter(p => nr((p.val || {})[k]) !== null).sort((x, y) => nr(y.val[k]) - nr(x.val[k]))[0];
+  return mare("Zs") || (l.every(p => p.stare === "nu" || nr((p.val || {}).R) !== null) && mare("R")) || null; }
+function areDate(x){ return !!(x.stare || x.zs || x.poze.length || Object.keys(x.val || {}).length); }
+function areLucrare(){ return S.puncte.some(areDate) || S.circuite.some(c => c.dest || c.curba || c.In || c.sect || c.ddr) || Object.keys(S.sig).length > 0; }
+function alegeZs(p, da){ S.puncte.forEach(x => { if(x.circ === p.circ && x.tip === "P") delete x.zs; }); if(da) p.zs = true; }
+const aleCamerei = id => S.puncte.filter(p => p.cam === id);
+function prefixLiber(pref){ if(!S.camere.some(c => c.pref === pref)) { if(pref !== "D" && pref !== "B") return pref; }
+  for(let i = 1; i < 30; i++) if(!S.camere.some(c => c.pref === pref + i)) return pref + i; }
+function adaugaCamera(nume, pref, nr, exact){ const p = exact ? pref : prefixLiber(pref), id = "c" + Date.now() + Math.random().toString(36).slice(2,5);
+  const n = exact ? nume : (p !== pref ? nume + " " + p.replace(pref,"") : nume);
+  S.camere.push({id, nume:n, pref:p}); for(const tip of "PLIAE") for(let i = 1; i <= (nr[tip] || 0); i++) punePunct(id, p, tip); }
+function punePunct(cam, pref, tip){ let i = 1; while(punct(pref + "-" + tip + i)) i++; S.puncte.push({cod:pref + "-" + tip + i, cam, tip, circ:"", stare:"", const:[], motiv:"", nota:"", poze:[], t:""}); }
+function scoatePunct(cam, pref, tip){ const l = aleCamerei(cam).filter(p => p.tip === tip); const u = l[l.length - 1];
+  if(!u) return; if(areDate(u)){ alert(u.cod + " are deja date; nu îl șterg."); return; } S.puncte.splice(S.puncte.indexOf(u), 1); }
+function tablouInitial(){ if(S.camere.some(c => c.pref === "TG")) return; const id = "c0";
+  S.camere.unshift({id, nume:"Tablou și alimentare", pref:"TG"});
+  [["PP","Priza de pământ"],["BR","Branșament / contor"],["TG","Tablou general"]].forEach(([c, n]) => S.puncte.unshift({cod:c, cam:id, tip:"T", nume:n, circ:"", stare:"", const:[], motiv:"", nota:"", poze:[], t:""})); }
+function circuite(n){ while(S.circuite.length < n) S.circuite.push({cod:"C" + String(S.circuite.length + 1).padStart(2,"0"), dest:"", curba:"", In:"", sect:"", ddr:""});
+  while(S.circuite.length > n){ const c = S.circuite[S.circuite.length - 1]; if(S.puncte.some(p => p.circ === c.cod)){ alert(c.cod + " are puncte legate."); break; }
+    if(c.dest || c.curba || c.In || c.sect || c.ddr){ alert(c.cod + " are fișa completată; nu îl șterg."); break; } S.circuite.pop(); } }
+function casaDemo(){ S = nou(); S.lucrare.id = "L-DEMO-001"; S.lucrare.alim = "Trifazat"; S.lucrare.schema = "TN-C-S"; tablouInitial();
+  DEMO.forEach(([n, p, nr]) => adaugaCamera(n, p, nr, true)); circuite(20); S.sosire = acum(); salveaza(); }
+
+/* ---------- desen ---------- */
+function deseneaza(){ document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("activ", b.dataset.tab === tab));
+  const v = S.puncte.filter(p => p.stare).length; $("#subt").textContent = (S.lucrare.id || "lucrare fără ID") + " · " + v + "/" + S.puncte.length + " puncte · " + S.poze.length + " poze";
+  ({casa:dCasa, tablou:dTablou, traseu:dTraseu, export:dExport})[tab](); dFoaie(); }
+const cipuri = (lista, ales, act) => lista.map(x => `<button class="cip ${x === ales ? "ales" : ""}" data-a="${act}" data-v="${esc(x)}">${esc(x)}</button>`).join("");
+
+function dCasa(){ $("#titlu").textContent = "Casa"; const L = S.lucrare;
+  let h = `<div class="card"><div class="eti">ID din registru (opțional)</div><input type="text" id="idl" value="${esc(L.id)}" placeholder="L-2027-001">
+    <div class="eti">Tip</div><div class="rand">${cipuri(["Apartament","Casă"], L.tip, "tip")}<button class="cip ${L.cumparare ? "ales" : ""}" data-a="cump">Înainte de cumpărare</button></div>
+    <div class="eti">Alimentare</div><div class="rand">${cipuri(["Monofazat","Trifazat"], L.alim, "alim")}</div>
+    <div class="eti">Schema de legare la pământ</div><div class="rand">${cipuri(["TN-C","TN-C-S","TN-S","TT","Nedeterminată"], L.schema, "schema")}</div></div>
+    <h2>Adaugă o cameră</h2><div class="rand">${SABLOANE.map((s, i) => `<button class="cip" data-a="cam" data-v="${i}">+ ${s[0]}</button>`).join("")}</div>`;
+  S.camere.filter(c => c.pref !== "TG").forEach(c => { const n = t => aleCamerei(c.id).filter(p => p.tip === t).length;
+    h += `<div class="card"><div class="rand intre"><b>${esc(c.nume)} <span class="gri">${c.pref}</span></b><button class="cip mic" data-a="stergecam" data-v="${c.id}">șterge</button></div>
+    <div class="rand" style="margin-top:8px">${["P","L","I","A","E"].map(t => `<span class="num"><button data-a="minus" data-v="${c.id}|${t}">−</button><b>${n(t)}</b><span class="gri mic">${t}</span><button data-a="plus" data-v="${c.id}|${t}">+</button></span>`).join("")}</div></div>`; });
+  h += `<div class="card"><button class="btn g" data-a="demo">Casă demo de 150 mp (date fictive)</button><p class="gri mic">P = priză, L = corp de iluminat, I = întrerupător, A = aparat fix, E = echipotențializare.</p></div>`;
+  corp.innerHTML = h; $("#idl").onchange = e => { L.id = e.target.value.trim(); salveaza(); deseneaza(); }; }
+
+function dTablou(){ $("#titlu").textContent = "Tablou"; let h = `<div class="card rand intre"><b>Circuite</b><span class="num"><button data-a="cminus">−</button><b>${S.circuite.length}</b><button data-a="cplus">+</button></span></div>`;
+  S.circuite.forEach(c => { const gata = c.dest && c.In; h += `<button class="bifa ${gata ? "da" : ""}" data-a="circ" data-v="${c.cod}"><i>${gata ? "✓" : ""}</i><span><b>${c.cod}</b> ${esc(c.dest || "necompletat")}<br><span class="gri mic">${esc([c.curba + c.In, c.sect && c.sect + " mm²", c.ddr].filter(x => x && x !== "undefined").join(" · "))}</span></span></button>`; });
+  corp.innerHTML = h; }
+
+function dTraseu(){ $("#titlu").textContent = "Traseu"; if(!S.camere.length){ corp.innerHTML = `<div class="card">Întâi fă casa, în fila „Casa”.</div>`; return; }
+  const e = ETAPE.find(x => x.id === S.etapa); let h = `<div class="orizontal" style="margin-top:8px">${ETAPE.map(x => `<button class="cip ${x.id === S.etapa ? "ales" : ""}" data-a="etapa" data-v="${x.id}">${x.nume}</button>`).join("")}</div>
+   <div class="card ${e.bife.every(b => S.sig[b[0]]) ? "" : "atentie"}"><div class="gri mic">${e.sub}</div>${e.bife.map(b => `<button class="bifa ${S.sig[b[0]] ? "da" : ""}" data-a="bifa" data-v="${b[0]}"><i>${S.sig[b[0]] ? "✓" : ""}</i><span>${b[1]}</span></button>`).join("")}</div>`;
+  if(S.etapa === "fara") h += `<button class="bifa ${S.tastez ? "da" : ""}" data-a="tastez"><i>${S.tastez ? "✓" : ""}</i><span>Tastez R PE de pe ecranul aparatului la fiecare priză<br><span class="gri mic">tastatura se deschide singură; Enter = BINE și priza următoare</span></span></button>`;
+  if(S.etapa === "sub"){ const cu = S.circuite.filter(c => S.puncte.some(p => p.tip === "P" && p.circ === c.cod));
+    h += `<div class="card"><b>Zs la priza cea mai îndepărtată a fiecărui circuit</b><p class="gri mic">Atingi priza, măsori, salvezi în aparat pe obiectul circuitului sau tastezi valoarea.</p><div class="lista">` +
+      cu.map(c => { const z = prizaZs(c.cod), v = z && z.val || {}; return z ? `<button data-a="pct" data-v="${z.cod}"><span><b>${c.cod}</b> ${esc(c.dest)} → ${z.cod}<br><span class="gri mic">${z.zs ? "aleasă de tine" : v.Zs ? "aici ai tastat Zs" : "R PE cea mai mare: " + esc(v.R) + " Ω"}${v.Zs ? " · Zs " + esc(v.Zs) + " Ω" : ""}</span></span><span>${v.Zs ? "✓" : ""}</span></button>`
+        : `<button disabled><span><b>${c.cod}</b> ${esc(c.dest)} → <span class="gri">alege priza din listă și apasă „Priza de Zs”</span></span></button>`; }).join("") +
+      (cu.length ? "" : `<p class="gri">Nicio priză nu are încă circuit.</p>`) + `</div></div>`; }
+  S.camere.forEach(c => { const l = aleCamerei(c.id), v = l.filter(p => p.stare).length;
+    h += `<h2>${esc(c.nume)} <span class="gri">${v}/${l.length}</span></h2><div class="bara"><i style="width:${l.length ? 100 * v / l.length : 0}%"></i></div><div class="grila" style="margin-top:8px">` +
+      l.map(p => `<button class="pct ${clasa(p)} ${p.cod === curent ? "curent" : ""}" data-a="pct" data-v="${p.cod}">${p.cod.includes("-") ? p.cod.split("-")[1] : p.cod}<small>${esc(p.circ || (p.nume ? "" : c.pref))}</small>${p.poze.length ? `<span class="nrf">📷${p.poze.length}</span>` : ""}</button>`).join("") + `</div>`; });
+  corp.innerHTML = h; }
+function clasa(p){ if(p.stare === "ok") return "ok"; if(p.stare === "nu") return "nu"; if(p.stare === "pb") return "p" + Math.min(...p.const.map(c => c.prio), 3); return ""; }
+
+function dExport(){ $("#titlu").textContent = "Export"; const n = s => S.puncte.filter(p => p.stare === s).length, ram = S.puncte.filter(p => !p.stare).length;
+  const sinc = S.jurnal.filter(j => j.ev === "sinc").pop();
+  corp.innerHTML = `<div class="card"><div class="trei"><div><b style="font-size:26px">${n("ok")}</b><br><span class="gri mic">bine</span></div><div><b style="font-size:26px">${n("pb")}</b><br><span class="gri mic">cu probleme</span></div><div><b style="font-size:26px">${n("nu")}</b><br><span class="gri mic">nu s-a putut</span></div></div>
+    <p class="${ram ? "" : "gri"}">${ram ? "Rămase nevăzute: " + ram + " puncte. Apar în raport la „nu s-a verificat”." : "Toate punctele au o stare."}</p>
+    ${(() => { const f = S.puncte.filter(p => p.tip !== "T" && p.stare && p.stare !== "nu" && !p.circ).length; return f ? `<p>Puncte fără circuit: ${f}. În raport apar la „circuit neidentificat”.</p>` : ""; })()}</div>
+   <div class="card"><b>Ceasul aparatului</b><p class="gri mic">Salvezi în aparat o măsurare pe obiectul „SINC” și apeși aici în aceeași clipă. Scriptul potrivește apoi orele telefonului cu ale aparatului.</p>
+    <button class="btn g" data-a="sinc">Sincronizare acum</button><p class="gri mic">${sinc ? "Ultima: " + new Date(sinc.t).toLocaleTimeString("ro-RO") : "Nefăcută încă."}</p></div>
+   <div class="card"><div class="doi"><button class="btn g" data-a="sosire">Sosire: ${ora(S.sosire)}</button><button class="btn g" data-a="plecare">Plecare: ${ora(S.plecare)}</button></div></div>
+   <div class="card"><button class="btn v" data-a="export">Exportă pachetul (JSON + ${S.poze.length} poze)</button><p class="gri mic" id="exmsg">Pachetul e un fișier .zip care rămâne pe telefon până îl trimiți tu.</p></div>
+   <p class="gri mic" id="teren">${(verificaTeren(false), textTeren())}</p>
+   <div class="card"><button class="btn" data-a="sterge">Lucrare nouă (șterge tot de pe telefon)</button></div>`; }
+const ora = t => t ? new Date(t).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}) : "–";
+
+/* ---------- foaia punctului ---------- */
+function dFoaie(){ if(tab === "tablou" && panou.startsWith("circ:")) return dFoaieCircuit(panou.slice(5));
+  const p = tab === "traseu" && curent ? punct(curent) : null; foaie.classList.toggle("deschis", !!p); if(!p) return;
+  const cam = S.camere.find(c => c.id === p.cam);
+  let h = `<div class="rand intre"><h3>${p.cod} <span class="gri mic">${esc(p.nume || TIPURI[p.tip])} · ${esc(cam.nume)}</span></h3><button class="cip mic" data-a="inchide">închide</button></div>`;
+  if(panou === "pb"){ h += `<div class="eti">Ce ai găsit</div><div class="lista">` + CONST.filter(c => c[2].includes(p.tip)).map(c => `<button data-a="const" data-v="${c[0]}"><span>${c[1]}</span><span class="pr p${c[3]}">${c[3]}</span></button>`).join("") +
+      `<button data-a="alta"><span>Altă problemă (scriu eu)</span><span class="pr p2">2</span></button></div><button class="btn g" data-a="inapoi">Înapoi</button>`; }
+  else if(panou === "nu"){ h += `<div class="eti">De ce nu s-a putut</div><div class="rand">${cipuri(MOTIVE, p.motiv, "motiv")}</div><button class="btn g" style="margin-top:10px" data-a="inapoi">Înapoi</button>`; }
+  else { if(p.tip !== "T" && S.circuite.length) h += `<div class="eti">Circuit${S.circ[p.tip] ? " (rămâne " + S.circ[p.tip] + " la acest fel de punct, până îl schimbi)" : ""}</div><div class="orizontal">${S.circuite.map(c => `<button class="cip mic ${p.circ === c.cod ? "ales" : ""}" data-a="pcirc" data-v="${c.cod}">${c.cod}</button>`).join("")}</div>`;
+    if("PAE".includes(p.tip)){ const v = p.val || {}, z = p.tip === "P" && p.circ ? prizaZs(p.circ) : null;
+      h += `<div class="doi" style="margin-top:10px"><label class="val">R PE (Ω), de pe ecran<input id="vR" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.R || "")}"></label>` +
+        (p.tip === "E" ? "" : `<label class="val">Zs (Ω), la priza de Zs<input id="vZs" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.Zs || "")}"></label>`) + `</div>`;
+      if(p.tip === "P" && p.circ) h += `<div class="rand" style="margin-top:8px"><button class="cip mic ${z === p ? "ales" : ""}" data-a="pzs">Priza de Zs a circuitului ${p.circ}</button>${z && z !== p && nr((z.val || {}).R) !== null ? `<span class="gri mic">R PE cea mai mare pe ${p.circ}: ${z.cod}, ${esc(z.val.R)} Ω</span>` : ""}</div>`; }
+    h += `<div class="trei" style="margin-top:10px"><button class="btn ${p.stare === "ok" ? "v" : ""}" data-a="ok">BINE</button><button class="btn ${p.stare === "pb" ? "r" : ""}" data-a="pb">PROBLEMĂ</button><button class="btn ${p.stare === "nu" ? "g" : ""}" data-a="nu">NU S-A PUTUT</button></div><p class="gri mic" style="margin:6px 0 0">Întâi salvezi măsurarea în aparat sau tastezi valoarea, apoi apeși aici.</p>`;
+    if(p.const.length) h += `<div class="lista">` + p.const.map((c, i) => `<button data-a="prio" data-v="${i}"><span>${esc(c.text)}<br><span class="gri mic">atinge ca să schimbi prioritatea · o scoți alegând-o încă o dată la „PROBLEMĂ”</span></span><span class="pr p${c.prio}">${c.prio}</span></button>`).join("") + `</div>`;
+    if(p.stare === "nu") h += `<p class="gri">Motiv: ${esc(p.motiv)}</p>`;
+    h += `<div style="margin-top:8px"><button class="btn foto" data-a="foto">📷 POZĂ la ${p.cod}${p.poze.length ? " (" + p.poze.length + ")" : ""}</button></div><div class="mini" id="mini"></div>
+      <div class="doi" style="margin-top:8px"><button class="btn g" data-a="prec">◀ Anterior</button><button class="btn g" data-a="urm">Următor ▶</button></div>`; }
+  foaie.innerHTML = h;
+  for(const k of ["R", "Zs"]){ const el = $("#v" + k); if(!el) continue;
+    el.oninput = () => { p.val = p.val || {}; p.val[k] = el.value.trim(); if(!p.val[k]) delete p.val[k]; const b = foaie.querySelector('[data-a="pzs"]'); if(b) b.classList.toggle("ales", prizaZs(p.circ) === p); salveaza(); };
+    el.onkeydown = ev => { if(ev.key !== "Enter") return; el.blur(); if(k === "R" && !p.stare && nr(el.value) !== null){ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); } }; }
+  if(!panou && S.tastez && S.etapa === "fara" && p.tip === "P" && !p.stare && !(p.val || {}).R && $("#vR")) $("#vR").focus();
+  if(!panou) p.poze.forEach(async id => { const b = await iaPoza(id); const m = $("#mini"); if(b && m){ const i = new Image(); i.src = URL.createObjectURL(b); m.appendChild(i); } }); }
+function dFoaieCircuit(cod){ const c = S.circuite.find(x => x.cod === cod); foaie.classList.add("deschis"); const i = S.circuite.indexOf(c);
+  foaie.innerHTML = `<div class="rand intre"><h3>${c.cod}</h3><button class="cip mic" data-a="inchide">închide</button></div>
+   ${i ? `<button class="btn g" style="margin-top:8px" data-a="lafel">La fel ca ${S.circuite[i - 1].cod}</button>` : ""}
+   <div class="eti">Destinație</div><div class="rand">${cipuri(DEST, c.dest, "c_dest")}</div>
+   <div class="eti">Protecție: curbă</div><div class="rand">${cipuri(CURBE, c.curba, "c_curba")}</div>
+   <div class="eti">Curent nominal (A)</div><div class="rand">${cipuri(INURI, c.In, "c_In")}</div>
+   <div class="eti">Secțiune (mm²)</div><div class="rand">${cipuri(SECT, c.sect, "c_sect")}</div>
+   <div class="eti">Diferențial</div><div class="rand">${cipuri(DDR, c.ddr, "c_ddr")}</div>
+   <button class="btn v" style="margin-top:12px" data-a="curm">Următorul circuit ▶</button>`; }
+
+/* ---------- acțiuni ---------- */
+function alege(cod, auto){ curent = cod; panou = ""; const p = punct(cod); if(p && p.tip !== "T" && !p.circ && S.circ[p.tip]) p.circ = S.circ[p.tip]; log(cod, auto ? "auto" : "sel"); /* „auto” = trecerea singură după BINE */ salveaza(); deseneaza();
+  const el = document.querySelector(`.pct[data-v="${cod}"]`); if(el) el.scrollIntoView({block:"center", behavior:"smooth"}); }
+function vecin(d, doarLibere){ const i = S.puncte.findIndex(p => p.cod === curent); for(let k = i + d; k >= 0 && k < S.puncte.length; k += d) if(!doarLibere || !S.puncte[k].stare) return S.puncte[k].cod; return null; }
+function stare(p, s){ p.stare = s; p.t = acum(); log(p.cod, "stare " + s); salveaza(); }
+function inainte(){ const u = vecin(1, true); if(u) alege(u, true); else { curent = null; deseneaza(); } }
+
+document.addEventListener("click", async ev => { const b = ev.target.closest("[data-a],[data-tab]"); if(!b) return;
+  if(b.dataset.tab){ tab = b.dataset.tab; panou = ""; if(tab !== "traseu") curent = null; deseneaza(); window.scrollTo(0, 0); return; }
+  const a = b.dataset.a, v = b.dataset.v, L = S.lucrare, p = curent ? punct(curent) : null;
+  if(a === "tip") L.tip = v; else if(a === "cump") L.cumparare = !L.cumparare; else if(a === "alim") L.alim = v; else if(a === "schema") L.schema = v;
+  else if(a === "cam"){ tablouInitial(); const s = SABLOANE[+v]; adaugaCamera(s[0], s[1], s[2]); if(!S.sosire) S.sosire = acum(); }
+  else if(a === "stergecam"){ const l = aleCamerei(v); if(l.some(areDate)){ alert("Camera are deja date; nu o șterg."); return; } if(!confirm("Șterg camera?")) return; S.puncte = S.puncte.filter(x => x.cam !== v); S.camere = S.camere.filter(c => c.id !== v); }
+  else if(a === "plus" || a === "minus"){ const [id, t] = v.split("|"), c = S.camere.find(x => x.id === id); (a === "plus" ? punePunct : scoatePunct)(id, c.pref, t); }
+  else if(a === "demo"){ if(areLucrare() && !confirm("Înlocuiesc lucrarea de pe telefon cu casa demo?")) return; await stergePoze(); casaDemo(); tab = "traseu"; window.scrollTo(0, 0); }
+  else if(a === "cplus") circuite(S.circuite.length + 1); else if(a === "cminus") circuite(Math.max(0, S.circuite.length - 1));
+  else if(a === "circ"){ panou = "circ:" + v; }
+  else if(a.startsWith("c_")){ const c = S.circuite.find(x => x.cod === panou.slice(5)); c[a.slice(2)] = c[a.slice(2)] === v ? "" : v; }
+  else if(a === "lafel"){ const i = S.circuite.findIndex(x => x.cod === panou.slice(5)), o = S.circuite[i - 1]; Object.assign(S.circuite[i], {dest:o.dest, curba:o.curba, In:o.In, sect:o.sect, ddr:o.ddr}); }
+  else if(a === "curm"){ const i = S.circuite.findIndex(x => x.cod === panou.slice(5)); panou = i + 1 < S.circuite.length ? "circ:" + S.circuite[i + 1].cod : ""; if(!panou) foaie.classList.remove("deschis"); }
+  else if(a === "etapa"){ S.etapa = v; log("", "etapa " + v); }
+  else if(a === "bifa"){ if(S.sig[v]) delete S.sig[v]; else S.sig[v] = acum(); log("", "bifa " + v); }
+  else if(a === "pct"){ alege(v); return; }
+  else if(a === "inchide"){ curent = null; panou = ""; foaie.classList.remove("deschis"); }
+  else if(a === "inapoi") panou = "";
+  else if(a === "pcirc"){ if(p.zs) alegeZs(p, false); p.circ = p.circ === v ? "" : v; S.circ[p.tip] = p.circ; }
+  else if(a === "pzs") alegeZs(p, !p.zs);
+  else if(a === "tastez") S.tastez = !S.tastez;
+  else if(a === "ok"){ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); return; }
+  else if(a === "pb") panou = "pb"; else if(a === "nu") panou = "nu";
+  else if(a === "const"){ const c = CONST.find(x => x[0] === v), i = p.const.findIndex(x => x.id === v); if(i >= 0) p.const.splice(i, 1); else p.const.push({id:c[0], text:c[1], prio:c[3]}); p.motiv = ""; stare(p, p.const.length ? "pb" : ""); panou = ""; }
+  else if(a === "alta"){ const t = prompt("Ce ai găsit, într-o propoziție:"); if(t){ p.const.push({id:"alta", text:t.trim(), prio:2}); stare(p, "pb"); } panou = ""; }
+  else if(a === "prio"){ const c = p.const[+v]; c.prio = c.prio % 3 + 1; }
+  else if(a === "motiv"){ p.motiv = v; p.const = []; stare(p, "nu"); if(v === "Alt motiv"){ const t = prompt("Motivul:"); if(t) p.motiv = t.trim(); } inainte(); return; }
+  else if(a === "foto"){ $("#cam").click(); return; }
+  else if(a === "prec" || a === "urm"){ const u = vecin(a === "urm" ? 1 : -1, false); if(u) alege(u); return; }
+  else if(a === "sinc") log("SINC", "sinc"); else if(a === "sosire") S.sosire = acum(); else if(a === "plecare") S.plecare = acum();
+  else if(a === "export"){ await exporta(); return; }
+  else if(a === "sterge"){ if(prompt("Scrie STERGE ca să ștergi lucrarea și pozele de pe telefon:") !== "STERGE") return; await stergePoze(); S = nou(); tab = "casa"; }
+  salveaza(); deseneaza(); });
+
+/* ---------- export: zip fără compresie ---------- */
+const CRC = (() => { const t = new Uint32Array(256); for(let n = 0; n < 256; n++){ let c = n; for(let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for(let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function faZip(fisiere){ const enc = new TextEncoder(), parti = [], central = []; let poz = 0;
+  for(const f of fisiere){ const nume = enc.encode(f.nume), crc = crc32(f.date), h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true); h.setUint16(10, 0, true); h.setUint16(12, 0x21, true);
+    h.setUint32(14, crc, true); h.setUint32(18, f.date.length, true); h.setUint32(22, f.date.length, true); h.setUint16(26, nume.length, true); h.setUint16(28, 0, true);
+    parti.push(new Uint8Array(h.buffer), nume, f.date);
+    const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true); c.setUint16(12, 0, true); c.setUint16(14, 0x21, true);
+    c.setUint32(16, crc, true); c.setUint32(20, f.date.length, true); c.setUint32(24, f.date.length, true); c.setUint16(28, nume.length, true); c.setUint32(42, poz, true);
+    central.push(new Uint8Array(c.buffer), nume); poz += 30 + nume.length + f.date.length; }
+  const lc = central.reduce((s, x) => s + x.length, 0), e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, fisiere.length, true); e.setUint16(10, fisiere.length, true); e.setUint32(12, lc, true); e.setUint32(16, poz, true);
+  return new Blob([...parti, ...central, new Uint8Array(e.buffer)], {type:"application/zip"}); }
+async function pachet(){ const fisiere = [], lipsa = [];
+  for(const f of S.poze){ const b = await iaPoza(f.id); if(!b){ lipsa.push(f.id); continue; } fisiere.push({nume:"poze/" + f.id + "_" + f.cod + ".jpg", date:new Uint8Array(await b.arrayBuffer())}); }
+  const date = JSON.parse(JSON.stringify(S)); date.exportat = acum(); date.poze_lipsa = lipsa; date.aplicatie = "verificare_teren v2"; date.versiune = VERSIUNE;
+  fisiere.unshift({nume:"pachet.json", date:new TextEncoder().encode(JSON.stringify(date, null, 1))}); return faZip(fisiere); }
+async function exporta(){ const z = await pachet(), nume = "pachet_" + (S.lucrare.id || "fara_id") + "_" + S.lucrare.data + ".zip", f = new File([z], nume, {type:"application/zip"});
+  const m = $("#exmsg"); try { if(navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:nume}); m.textContent = "Pachet trimis: " + nume; return; } } catch(e){}
+  const a = document.createElement("a"); a.href = URL.createObjectURL(z); a.download = nume; a.click(); m.textContent = "Pachet salvat în Descărcări: " + nume + " (" + Math.round(z.size / 1024) + " KB)"; }
+window._test = {pachet, adaugaPoza, stare: () => S};
+
+/* varianta de teren: pagina rămâne în telefon (sw.js), iar telefonul e rugat să nu șteargă datele singur */
+let tinuta = false;
+const textTeren = () => "Versiunea " + VERSIUNE + ". " + (tinuta ? "Ținută în telefon: pornește și fără semnal." : "Neținută în telefon: fără semnal nu pornește.");
+async function verificaTeren(refa){
+  try { tinuta = !!(window.caches && await caches.match("./"));
+    if(!tinuta && refa && navigator.serviceWorker.controller){ navigator.serviceWorker.controller.postMessage("tine"); setTimeout(() => verificaTeren(false), 4000); } }
+  catch(e){ tinuta = false; }
+  const el = $("#teren"); if(el) el.textContent = textTeren(); }
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(() => {}); navigator.serviceWorker.ready.then(() => verificaTeren(true)); }
+if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+deschideDB().then(deseneaza);
+</script>
+</body>
+</html>
