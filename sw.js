@@ -4,8 +4,8 @@
    Testul pică până e pusă amprenta nouă (o spune el) și cere aceeași VERSIUNE în cele două fișiere;
    că VERSIUNE e alta decât cea dinainte nu are cum să vadă. Telefonul ia varianta nouă la prima
    deschidere cu semnal și o folosește de la deschiderea următoare. */
-const VERSIUNE = "2026-12-29.3";
-/* amprenta: e3d460a4695e */
+const VERSIUNE = "2026-12-29.5";
+/* amprenta: c037f55157c1 */
 const PREFIX = "verificare-teren-";
 const FISIERE = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
