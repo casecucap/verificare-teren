@@ -108,7 +108,7 @@ input:focus{outline:2px solid var(--tint)}
 /* Pagina de teren pentru verificarea instalației electrice. Datele rămân pe telefon
    (localStorage pentru fișă, IndexedDB pentru poze). Nu trimite nimic nicăieri. */
 const CHEIE = "verificare_teren_v1";
-const VERSIUNE = "2026-12-29.1";   /* aceeași ca în sw.js */
+const VERSIUNE = "2026-12-29.3";   /* aceeași ca în sw.js */
 const TIPURI = {T:"Tablou / alimentare", P:"Priză", L:"Corp de iluminat", I:"Întrerupător", A:"Aparat fix", E:"Echipotențializare"};
 /* Felul elementului, pentru lista de probleme: cele trei puncte de alimentare au fiecare lista lor. */
 const CATEG = {T:"Tablou", B:"Branșament / contor", G:"Priza de pământ", P:"Priză", L:"Corp de iluminat", I:"Întrerupător", A:"Aparat fix", E:"Echipotențializare"};
@@ -223,6 +223,47 @@ $("#cam").addEventListener("change", async e => { const f = e.target.files[0]; e
 const punct = cod => S.puncte.find(p => p.cod === cod);
 const valid = t => /^[<>]?[ \t]*([0-9]+([.,][0-9]+)?|[.,][0-9]+)$/.test(String(t ?? ""));   /* aceeași formă o cere și scriptul de raport */
 const nr = t => valid(t) ? parseFloat(String(t).replace(/^[<>]?[ \t]*/, "").replace(",", ".")) : null;
+/* Valorile care se pot nota de pe ecranul aparatului: [cheia din pachet, numele de pe ecran, unitatea, grupurile, eticheta câmpului (dacă e alta)].
+   Grupuri: P priză și aparat fix, E echipotențializare, T tablou și branșament, G priza de pământ, C circuit (fișa din Tablou).
+   Cheile și numele sunt aceleași în scriptul de raport (PE_PUNCT, PE_CIRCUIT, CU_VERDICT_*); testul le compară. Numele: manualul MI 3155, cap. 7. */
+const CAMPURI = [["R","R","Ω","PE","R PE (Ω), de pe ecran"], ["Zs","Zs = Z (LPE)","Ω","PT","Zs (Ω), la priza de Zs"], ["Ipfc","Ipsc (LPE)","A","PT"], ["Rlpe","R (LPE)","Ω","PT"], ["XLlpe","XL (LPE)","Ω","PT"], ["Ulpe","Ulpe","V","PT"], ["Uc","Uc","V","P"],
+  ["Zline","Z (LN)","Ω","PT"], ["Ipsc","Ipsc (LN)","A","PT"], ["Rln","R (LN)","Ω","PT"], ["XLln","XL (LN)","Ω","PT"], ["Uln","Uln","V","PT"], ["dU","ΔU","%","P"], ["Zref","Zref","Ω","P"],
+  ["Rpoz","R+","Ω","PE"], ["Rneg","R−","Ω","PE"], ["Rpe","Rpe","Ω","PE"], ["Unpe","Unpe","V","PT"], ["f","Freq","Hz","PT"], ["U12","U12","V","T"], ["U13","U13","V","T"], ["U23","U23","V","T"],
+  ["Re","Re","Ω","G","Priza de pământ Re (Ω), de pe ecran"], ["Rc","Rc","Ω","G"], ["Rp","Rp","Ω","G"],
+  ["Riso","Riso","MΩ","C","Izolație (MΩ)"], ["RisoLN","Riso L-N","MΩ","C"], ["RisoLPE","Riso L-PE","MΩ","C"], ["RisoNPE","Riso N-PE","MΩ","C"], ["Um","Um","V","C"],
+  ["RCD","t IΔN ×1 (+)","ms","C","Diferențial: timp la IΔn (ms)"], ["t_1m","t IΔN ×1 (−)","ms","C"], ["t_5","t IΔN ×5 (+)","ms","C"], ["t_5m","t IΔN ×5 (−)","ms","C"], ["t_05","t IΔN ×½ (+)","ms","C"], ["t_05m","t IΔN ×½ (−)","ms","C"],
+  ["Id","IΔ (+)","mA","C"], ["Idm","IΔ (−)","mA","C"], ["Uc","Uc","V","C"], ["UcI","Uc IΔ","V","C"], ["tI","t IΔ","ms","C"], ["Rl","Rl","Ω","C"]];
+/* Încercările aparatului și valorile pe care le arată ecranul lor: o atingere le pune (ori le scoate) pe toate. */
+const INCERCARI = {
+  P: [["R low",["R","Rpoz","Rneg"]], ["Rpe",["Rpe"]], ["Z loop / Zs rcd",["Zs","Ipfc","Ulpe","Rlpe","XLlpe","Uc"]], ["Z line",["Zline","Ipsc","Uln","Rln","XLln"]], ["Voltage Drop",["dU","Ipsc","Uln","Zref","Zline"]],
+      ["Z auto / AUTO TT",["Uln","dU","Zline","Zs","Uc","Zref","Ipsc","Ipfc"]], ["AUTO TN / AUTO TN (RCD)",["Uln","dU","Zline","Zs","Rpe","Zref","Ipsc","Ipfc"]], ["Voltage",["Uln","Ulpe","Unpe","f"]]],
+  E: [["R low",["R","Rpoz","Rneg"]], ["Rpe",["Rpe"]]],
+  T: [["Voltage",["Uln","Ulpe","Unpe","f"]], ["Voltage, trifazat",["U12","U13","U23","f"]], ["Z line",["Zline","Ipsc","Uln","Rln","XLln"]], ["Z loop",["Zs","Ipfc","Ulpe","Rlpe","XLlpe"]]],
+  G: [["Earth 3W",["Re","Rc","Rp"]]],
+  C: [["R iso",["Riso","Um"]], ["R iso all",["RisoLN","RisoLPE","RisoNPE","Um"]], ["RCD t",["RCD","Uc"]], ["RCD I",["Id","Uc","UcI","tI"]], ["RCD Uc",["Uc","Rl"]], ["RCD Auto",["RCD","t_1m","t_5","t_5m","t_05","t_05m","Id","Idm","Uc"]]] };
+const GRUP_NUME = {P:"la prize și la aparate fixe", E:"la echipotențializări", T:"la tablou și la branșament", G:"la priza de pământ", C:"la fiecare circuit"};
+const ARAT0 = {P:["R","Zs"], E:["R"], T:[], G:["Re"], C:["Riso","RCD"]};   /* ce apare până alege omul altceva */
+const CHEIE_CAMP = "verificare_teren_campuri_v1";
+const campDin = (g, k) => CAMPURI.find(c => c[0] === k && c[3].includes(g));
+let ARAT = (() => { let l = null; try { l = JSON.parse(localStorage.getItem(CHEIE_CAMP)); } catch(e){} const r = {};
+  for(const g in ARAT0) r[g] = l && Array.isArray(l[g]) ? l[g].filter(k => typeof k === "string" && campDin(g, k)) : [...ARAT0[g]]; return r; })();
+let aleg = "";   /* grupul pentru care e deschisă alegerea valorilor */
+function tineCampuri(){ try { localStorage.setItem(CHEIE_CAMP, JSON.stringify(ARAT)); } catch(e){} }
+const grup = p => "PA".includes(p.tip) ? "P" : p.tip === "E" ? "E" : p.tip === "T" ? (categ(p) === "G" ? "G" : "T") : "";
+/* Câmpurile de pe ecran: cele alese pentru grup, plus orice câmp în care s-a scris deja (la punct: și unul de la alt grup, cum e Re notat la tablou). */
+function campuriDe(g, v){ return CAMPURI.filter(c => g && (c[3].includes(g) ? ARAT[g].includes(c[0]) || v[c[0]] : g !== "C" && c[3] !== "C" && v[c[0]])); }
+const eticheta = c => c[4] || c[1] + " (" + c[2] + ")";
+const campuriHtml = (lista, v, pref) => `<div class="doi" style="margin-top:10px">${lista.map(c => `<label class="val">${eticheta(c)}<input id="${pref}${c[0]}" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v[c[0]] || "")}"></label>`).join("")}</div>`;
+const butonCampuri = g => `<div class="rand" style="margin-top:8px"><button class="cip mic" data-a="campuri" data-v="${g}">Alege valorile · ${ARAT[g].length} din ${CAMPURI.filter(c => c[3].includes(g)).length}</button></div>`;
+function panouCampuri(g){ const on = ARAT[g];
+  return `<div class="eti">Ce notez ${GRUP_NUME[g]}: după încercarea de pe aparat</div><div class="rand">${INCERCARI[g].map(([n, l], i) => `<button class="cip ${l.every(k => on.includes(k)) ? "ales" : ""}" data-a="incerc" data-v="${i}">${n}</button>`).join("")}</div>
+    <div class="eti">Valoare cu valoare</div><div class="rand">${CAMPURI.filter(c => c[3].includes(g)).map(c => `<button class="cip mic ${on.includes(c[0]) ? "ales" : ""}" data-a="camp" data-v="${c[0]}">${c[1]}</button>`).join("")}</div>
+    <p class="gri mic" style="margin:10px 0 0">Numele sunt cele de pe ecranul aparatului. Alegerea rămâne în telefon, la toate lucrările. Un câmp în care ai scris deja rămâne pe ecran acolo. În raport primesc verdict izolația, Zs, priza de pământ și timpul diferențialului la IΔn; restul intră ca valori notate.</p>
+    <div class="doi" style="margin-top:12px"><button class="btn g" data-a="cimplicit">Doar cele de bază</button><button class="btn foto" data-a="cgata">Gata</button></div>`; }
+/* Enter într-un câmp de valoare: cu alte câmpuri decât cele de bază pe ecran, duce la câmpul gol următor (true = a dus). */
+const DE_BAZA = ["vR", "vZs", "vRe"];
+function laGolulUrmator(el){ const toate = [...foaie.querySelectorAll(".val input")]; if(toate.every(x => DE_BAZA.includes(x.id))) return false;
+  const gol = toate.slice(toate.indexOf(el) + 1).find(x => !x.value); if(gol) gol.focus(); else el.blur(); return true; }
 /* Priza de Zs a unui circuit: cea aleasă de mână; altfel cea cu R PE tastată cea mai mare (cea mai îndepărtată electric). */
 function prizaZs(circ){ const l = S.puncte.filter(p => p.tip === "P" && p.circ === circ), a = l.find(p => p.zs); if(a) return a;
   const mare = k => l.filter(p => nr((p.val || {})[k]) !== null).sort((x, y) => nr(y.val[k]) - nr(x.val[k]))[0];
@@ -274,7 +315,7 @@ function dTablou(){ $("#titlu").textContent = "Tablou"; let h = `<div class="car
 function dTraseu(){ $("#titlu").textContent = "Traseu"; if(!S.camere.length){ corp.innerHTML = `<div class="card">Întâi fă casa, în fila „Casa”.</div>`; return; }
   const e = ETAPE.find(x => x.id === S.etapa); let h = `<div class="orizontal" style="margin-top:8px">${ETAPE.map(x => `<button class="cip ${x.id === S.etapa ? "ales" : ""}" data-a="etapa" data-v="${x.id}">${x.nume}</button>`).join("")}</div>
    <div class="card ${e.bife.every(b => S.sig[b[0]]) ? "" : "atentie"}"><div class="gri mic">${e.sub}</div>${e.bife.map(b => `<button class="bifa ${S.sig[b[0]] ? "da" : ""}" data-a="bifa" data-v="${b[0]}"><i>${S.sig[b[0]] ? "✓" : ""}</i><span>${b[1]}</span></button>`).join("")}</div>`;
-  if(S.etapa === "fara") h += `<button class="bifa ${S.tastez ? "da" : ""}" data-a="tastez"><i>${S.tastez ? "✓" : ""}</i><span>Tastez R PE de pe ecranul aparatului la fiecare priză<br><span class="gri mic">tastatura se deschide singură; Enter = BINE și priza următoare</span></span></button>`;
+  if(S.etapa === "fara") h += `<button class="bifa ${S.tastez ? "da" : ""}" data-a="tastez"><i>${S.tastez ? "✓" : ""}</i><span>Tastez R PE de pe ecranul aparatului la fiecare priză<br><span class="gri mic">tastatura se deschide singură; ${ARAT.P.some(c => c !== "R" && c !== "Zs") ? "Enter = câmpul gol următor; „Bine” îl apeși tu" : "Enter = BINE și priza următoare"}</span></span></button>`;
   if(S.etapa === "sub"){ const cu = S.circuite.filter(c => S.puncte.some(p => p.tip === "P" && p.circ === c.cod));
     h += `<div class="card"><b>Zs la priza cea mai îndepărtată a fiecărui circuit</b><p class="gri mic">Atingi priza, măsori, salvezi în aparat pe obiectul circuitului sau tastezi valoarea.</p><div class="lista">` +
       cu.map(c => { const z = prizaZs(c.cod), v = z && z.val || {}; return z ? `<button data-a="pct" data-v="${z.cod}"><span><b>${c.cod}</b> ${esc(c.dest)} → ${z.cod}<br><span class="gri mic">${z.zs ? "aleasă de tine" : v.Zs ? "aici ai tastat Zs" : "R PE cea mai mare: " + esc(v.R) + " Ω"}${v.Zs ? " · Zs " + esc(v.Zs) + " Ω" : ""}</span></span><span>${v.Zs ? "✓" : ""}</span></button>`
@@ -302,7 +343,8 @@ function dExport(){ $("#titlu").textContent = "Export"; const n = s => S.puncte.
 const ora = t => t ? new Date(t).toLocaleTimeString("ro-RO",{hour:"2-digit",minute:"2-digit"}) : "–";
 
 /* ---------- foaia punctului ---------- */
-function dFoaie(){ if(tab === "tablou" && panou.startsWith("circ:")) return dFoaieCircuit(panou.slice(5));
+function dFoaie(){ if(panou !== "campuri" && !panou.startsWith("circ:")) aleg = "";
+  if(tab === "tablou" && panou.startsWith("circ:")) return dFoaieCircuit(panou.slice(5));
   const p = tab === "traseu" && curent ? punct(curent) : null; foaie.classList.toggle("deschis", !!p); if(!p) return;
   const cam = S.camere.find(c => c.id === p.cam);
   let h = `<div class="maner"></div><div class="rand intre"><h3>${p.cod} <span class="gri mic">${esc(p.nume || TIPURI[p.tip])} · ${esc(cam.nume)}</span></h3><button class="x" data-a="inchide" aria-label="Închide">✕</button></div>`;
@@ -318,13 +360,13 @@ function dFoaie(){ if(tab === "tablou" && panou.startsWith("circ:")) return dFoa
       (d.unde === "multe" ? `<div class="rand" style="margin-top:8px">${Object.entries(CATEG).map(([c, n]) => `<button class="cip mic ${d.cat.includes(c) ? "ales" : ""}" data-a="acat" data-v="${c}">${n}</button>`).join("")}</div>` : "") +
       `<div class="doi" style="margin-top:14px"><button class="btn g" data-a="pb">Înapoi</button><button class="btn foto" data-a="aadauga">Adaugă</button></div>` +
       (PROPRII.length ? `<div class="eti">Problemele mele din listă (atinge ca să scoți una)</div><div class="lista">${PROPRII.map((x, i) => `<button data-a="ascoate" data-v="${i}"><span>${esc(x.text)}<br><span class="gri mic">${x.cat.length === Object.keys(CATEG).length ? "toate felurile" : [...x.cat].map(c => CATEG[c]).join(", ")}</span></span><span class="pr p${x.prio}">${x.prio}</span></button>`).join("")}</div>` : ""); }
+  else if(panou === "campuri"){ h += panouCampuri(aleg); }
   else if(panou === "nu"){ h += `<div class="eti">De ce nu s-a putut</div><div class="rand">${cipuri(MOTIVE, p.motiv, "motiv")}</div><button class="btn g" style="margin-top:10px" data-a="inapoi">Înapoi</button>`; }
   else { if(p.tip !== "T" && S.circuite.length) h += `<div class="eti">Circuit${S.circ[p.tip] ? " (rămâne " + S.circ[p.tip] + " la acest fel de punct, până îl schimbi)" : ""}</div><div class="orizontal">${S.circuite.map(c => `<button class="cip mic ${p.circ === c.cod ? "ales" : ""}" data-a="pcirc" data-v="${c.cod}">${c.cod}</button>`).join("")}</div>`;
-    if("PAE".includes(p.tip)){ const v = p.val || {}, z = p.tip === "P" && p.circ ? prizaZs(p.circ) : null;
-      h += `<div class="doi" style="margin-top:10px"><label class="val">R PE (Ω), de pe ecran<input id="vR" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.R || "")}"></label>` +
-        (p.tip === "E" ? "" : `<label class="val">Zs (Ω), la priza de Zs<input id="vZs" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.Zs || "")}"></label>`) + `</div>`;
-      if(p.tip === "P" && p.circ) h += `<div class="rand" style="margin-top:8px"><button class="cip mic ${z === p ? "ales" : ""}" data-a="pzs">Priza de Zs a circuitului ${p.circ}</button>${z && z !== p && nr((z.val || {}).R) !== null ? `<span class="gri mic">R PE cea mai mare pe ${p.circ}: ${z.cod}, ${esc(z.val.R)} Ω</span>` : ""}</div>`; }
-    if(k === "G" || (p.val || {}).Re) h += `<div class="doi" style="margin-top:10px"><label class="val">Priza de pământ Re (Ω), de pe ecran<input id="vRe" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc((p.val || {}).Re || "")}"></label></div>`;
+    const g = grup(p), z = p.tip === "P" && p.circ ? prizaZs(p.circ) : null;
+    if(g || Object.keys(p.val || {}).length) h += campuriHtml(campuriDe(g || "P", p.val || {}).filter(c => g || (p.val || {})[c[0]]), p.val || {}, "v");
+    if(p.tip === "P" && p.circ) h += `<div class="rand" style="margin-top:8px"><button class="cip mic ${z === p ? "ales" : ""}" data-a="pzs">Priza de Zs a circuitului ${p.circ}</button>${z && z !== p && nr((z.val || {}).R) !== null ? `<span class="gri mic">R PE cea mai mare pe ${p.circ}: ${z.cod}, ${esc(z.val.R)} Ω</span>` : ""}</div>`;
+    if(g) h += butonCampuri(g);
     h += `<div class="trei" style="margin-top:10px"><button class="btn ${p.stare === "ok" ? "v" : ""}" data-a="ok">Bine</button><button class="btn ${p.stare === "pb" ? "r" : ""}" data-a="pb">Problemă</button><button class="btn ${p.stare === "nu" ? "g" : ""}" data-a="nu">Nu s-a putut</button></div><p class="gri mic" style="margin:6px 0 0">Întâi salvezi măsurarea în aparat sau tastezi valoarea, apoi apeși aici.</p>`;
     if(p.const.length) h += `<div class="lista">` + p.const.map((c, i) => `<button data-a="prio" data-v="${i}"><span>${esc(c.text)}<br><span class="gri mic">atinge ca să schimbi prioritatea · o scoți alegând-o încă o dată la „Problemă”</span></span><span class="pr p${c.prio}">${c.prio}</span></button>`).join("") + `</div>`;
     if(p.stare === "nu") h += `<p class="gri">Motiv: ${esc(p.motiv)}</p>`;
@@ -332,14 +374,17 @@ function dFoaie(){ if(tab === "tablou" && panou.startsWith("circ:")) return dFoa
       <div class="doi" style="margin-top:8px"><button class="btn g" data-a="prec">‹ Anterior</button><button class="btn g" data-a="urm">Următor ›</button></div>`; }
   foaie.innerHTML = h;
   if(panou === "alta"){ const camp = $("#atext"); camp.oninput = () => { ciorna.text = camp.value; }; camp.onkeydown = ev => { if(ev.key === "Enter") camp.blur(); }; if(!ciorna.text) camp.focus(); }
-  for(const k of ["R", "Zs", "Re"]){ const el = $("#v" + k); if(!el) continue;
+  for(const el of foaie.querySelectorAll('.val input[id^="v"]')){ const k = el.id.slice(1);
     el.classList.toggle("rau", !!el.value && !valid(el.value));
     el.oninput = () => { p.val = p.val || {}; p.val[k] = el.value.trim(); if(!p.val[k]) delete p.val[k]; el.classList.toggle("rau", !!p.val[k] && !valid(p.val[k])); const b = foaie.querySelector('[data-a="pzs"]'); if(b) b.classList.toggle("ales", prizaZs(p.circ) === p); salveaza(); };
-    el.onkeydown = ev => { if(ev.key !== "Enter") return; el.blur(); if(k === "R" && !p.stare && /^[0-9.,]/.test(el.value.trim()) && nr(el.value.trim()) !== null){   /* „>999” nu e „BINE” */ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); } }; }
+    el.onkeydown = ev => { if(ev.key !== "Enter" || laGolulUrmator(el)) return;     /* cu alte valori pe ecran, Enter nu marchează nimic */
+      el.blur(); if(k === "R" && !p.stare && /^[0-9.,]/.test(el.value.trim()) && nr(el.value.trim()) !== null){   /* „>999” nu e „BINE” */ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); } }; }
   if(!panou && S.tastez && S.etapa === "fara" && p.tip === "P" && !p.stare && !(p.val || {}).R && $("#vR")) $("#vR").focus();
   if(!panou) p.poze.forEach(async id => { const b = await iaPoza(id); const m = $("#mini"); if(b && m){ const i = new Image(); i.src = URL.createObjectURL(b); m.appendChild(i); } }); }
 function dFoaieCircuit(cod){ const c = S.circuite.find(x => x.cod === cod); foaie.classList.add("deschis"); const i = S.circuite.indexOf(c), v = c.val || {};
-  foaie.innerHTML = `<div class="maner"></div><div class="rand intre"><h3>${c.cod}</h3><button class="x" data-a="inchide" aria-label="Închide">✕</button></div>
+  const cap = `<div class="maner"></div><div class="rand intre"><h3>${c.cod}</h3><button class="x" data-a="inchide" aria-label="Închide">✕</button></div>`, lista = campuriDe("C", v);
+  if(aleg === "C"){ foaie.innerHTML = cap + panouCampuri("C"); return; }
+  foaie.innerHTML = cap + `
    ${i ? `<button class="btn g" style="margin-top:8px" data-a="lafel">La fel ca ${S.circuite[i - 1].cod}</button>` : ""}
    <div class="eti">Destinație</div><div class="rand">${cipuri(DEST, c.dest, "c_dest")}</div>
    <div class="eti">Protecție: curbă</div><div class="rand">${cipuri(CURBE, c.curba, "c_curba")}</div>
@@ -347,13 +392,13 @@ function dFoaieCircuit(cod){ const c = S.circuite.find(x => x.cod === cod); foai
    <div class="eti">Secțiune (mm²)</div><div class="rand">${cipuri(SECT, c.sect, "c_sect")}</div>
    <div class="eti">Diferențial</div><div class="rand">${cipuri(DDR, c.ddr, "c_ddr")}</div>
    <div class="eti">Măsurat pe ${c.cod}, de pe ecranul aparatului (dacă nu salvezi în aparat)</div>
-   <div class="doi"><label class="val">Izolație (MΩ)<input id="cRiso" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.Riso || "")}"></label>
-    <label class="val">Diferențial: timp la IΔn (ms)<input id="cRCD" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.RCD || "")}"></label></div>
-   <div class="rand" style="margin-top:8px"><button class="cip mic ${String(v.Riso || "").startsWith(">") ? "ales" : ""}" data-a="cpeste">＞ izolația e peste scala aparatului</button></div>
+   ${campuriHtml(lista, v, "c")}
+   <div class="rand" style="margin-top:8px">${lista.some(x => x[0] === "Riso") ? `<button class="cip mic ${String(v.Riso || "").startsWith(">") ? "ales" : ""}" data-a="cpeste">＞ izolația e peste scala aparatului</button>` : ""}</div>
+   ${butonCampuri("C")}
    <button class="btn v" style="margin-top:12px" data-a="curm">Următorul circuit ›</button>`;
-  for(const k of ["Riso", "RCD"]){ const el = $("#c" + k); el.classList.toggle("rau", !!el.value && !valid(el.value));
+  for(const el of foaie.querySelectorAll('.val input[id^="c"]')){ const k = el.id.slice(1); el.classList.toggle("rau", !!el.value && !valid(el.value));
     el.oninput = () => { c.val = c.val || {}; c.val[k] = el.value.trim(); if(!c.val[k]) delete c.val[k]; el.classList.toggle("rau", !!c.val[k] && !valid(c.val[k])); salveaza(); };
-    el.onkeydown = ev => { if(ev.key === "Enter") el.blur(); }; } }
+    el.onkeydown = ev => { if(ev.key === "Enter" && !laGolulUrmator(el)) el.blur(); }; } }
 
 /* ---------- acțiuni ---------- */
 function alege(cod, auto){ curent = cod; panou = ""; const p = punct(cod); if(p && p.tip !== "T" && !p.circ && S.circ[p.tip]) p.circ = S.circ[p.tip]; log(cod, auto ? "auto" : "sel"); /* „auto” = trecerea singură după BINE */ salveaza(); deseneaza();
@@ -371,7 +416,7 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   else if(a === "plus" || a === "minus"){ const [id, t] = v.split("|"), c = S.camere.find(x => x.id === id); (a === "plus" ? punePunct : scoatePunct)(id, c.pref, t); }
   else if(a === "demo"){ if(areLucrare() && !confirm("Înlocuiesc lucrarea de pe telefon cu casa demo?")) return; await stergePoze(); casaDemo(); tab = "traseu"; window.scrollTo(0, 0); }
   else if(a === "cplus") circuite(S.circuite.length + 1); else if(a === "cminus") circuite(Math.max(0, S.circuite.length - 1));
-  else if(a === "circ"){ panou = "circ:" + v; }
+  else if(a === "circ"){ panou = "circ:" + v; aleg = ""; }
   else if(a.startsWith("c_")){ const c = S.circuite.find(x => x.cod === panou.slice(5)); c[a.slice(2)] = c[a.slice(2)] === v ? "" : v; }
   else if(a === "cpeste"){ const c = S.circuite.find(x => x.cod === panou.slice(5)), t = String((c.val || {}).Riso || "");
     if(!t){ alert("Scrie întâi valoarea de pe ecran, apoi apasă aici."); return; } c.val.Riso = t.startsWith(">") ? t.slice(1) : ">" + t; }
@@ -380,10 +425,16 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   else if(a === "etapa"){ S.etapa = v; log("", "etapa " + v); }
   else if(a === "bifa"){ if(S.sig[v]) delete S.sig[v]; else S.sig[v] = acum(); log("", "bifa " + v); }
   else if(a === "pct"){ alege(v); return; }
-  else if(a === "inchide"){ curent = null; panou = ""; foaie.classList.remove("deschis"); }
+  else if(a === "inchide"){ curent = null; panou = ""; aleg = ""; foaie.classList.remove("deschis"); }
   else if(a === "inapoi") panou = "";
   else if(a === "pcirc"){ if(p.zs) alegeZs(p, false); p.circ = p.circ === v ? "" : v; S.circ[p.tip] = p.circ; }
   else if(a === "pzs") alegeZs(p, !p.zs);
+  else if(a === "campuri"){ aleg = v; if(v !== "C") panou = "campuri"; }
+  else if(a === "camp"){ const l = ARAT[aleg], i = l.indexOf(v); if(i >= 0) l.splice(i, 1); else l.push(v); tineCampuri(); }
+  else if(a === "incerc"){ const l = INCERCARI[aleg][+v][1], toate = l.every(k => ARAT[aleg].includes(k));
+    ARAT[aleg] = toate ? ARAT[aleg].filter(k => !l.includes(k) || ARAT0[aleg].includes(k)) /* cele de bază rămân */ : [...ARAT[aleg], ...l.filter(k => !ARAT[aleg].includes(k))]; tineCampuri(); }
+  else if(a === "cimplicit"){ ARAT[aleg] = [...ARAT0[aleg]]; tineCampuri(); }
+  else if(a === "cgata"){ if(aleg !== "C") panou = ""; aleg = ""; }
   else if(a === "tastez") S.tastez = !S.tastez;
   else if(a === "ok"){ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); return; }
   else if(a === "pb") panou = "pb"; else if(a === "nu") panou = "nu";
