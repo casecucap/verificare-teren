@@ -3,69 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<meta name="theme-color" content="#0A0C0B">
+<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <title>Verificare pe teren</title>
 <style>
-:root{--negru:#0A0C0B;--verde:#11DA1B;--teal:#009688;--text:#F3F6F4;--text2:#A7B2AC;--card:#111514;--linie:#252C28;--rosu:#FF7A6B;--galben:#FFC857;--gri:#3A443F;--albastru:#6FB1FF}
+:root{color-scheme:light dark;--bg:#F2F2F7;--card:#FFFFFF;--foaie:#FFFFFF;--fill:rgba(118,118,128,.12);--fill2:rgba(118,118,128,.24);--sep:rgba(60,60,67,.18);--text:#000000;--text2:#6C6C70;--tint:#007AFF;--verde:#34C759;--verde2:#248A3D;--rosu:#FF3B30;--galben:#FF9500;--albastru:#007AFF;--bara:rgba(249,249,249,.86);--umbra:0 -10px 40px rgba(0,0,0,.16)}
+@media (prefers-color-scheme:dark){:root{--bg:#000000;--card:#1C1C1E;--foaie:#1C1C1E;--fill:rgba(118,118,128,.24);--fill2:rgba(118,118,128,.4);--sep:rgba(84,84,88,.6);--text:#FFFFFF;--text2:#98989F;--tint:#0A84FF;--verde:#30D158;--verde2:#30D158;--rosu:#FF453A;--galben:#FF9F0A;--albastru:#0A84FF;--bara:rgba(22,22,24,.86);--umbra:0 -10px 40px rgba(0,0,0,.6)}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--negru);color:var(--text);font:500 16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font:400 17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,Roboto,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-h1{font-size:18px;margin:0}h2{font-size:15px;margin:18px 0 8px;color:var(--verde);letter-spacing:.08em;text-transform:uppercase}
-#sus{position:sticky;top:0;z-index:5;background:var(--negru);border-bottom:1px solid var(--linie);padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+button:active{opacity:.6}
+b{font-weight:600}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;margin:0}
+h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:26px 4px 8px}
+#sus{position:sticky;top:0;z-index:5;background:var(--bara);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding:calc(10px + env(safe-area-inset-top)) 20px 10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
 #sus small{color:var(--text2);font-size:13px}
-#corp{padding:6px 12px 190px}
-#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:#0d100f;border-top:1px solid var(--linie);padding-bottom:env(safe-area-inset-bottom)}
-#nav button{height:60px;font-size:14px;font-weight:700;color:var(--text2)}
-#nav button.activ{color:var(--negru);background:linear-gradient(115deg,var(--verde),var(--teal))}
-.card{background:var(--card);border:1px solid var(--linie);border-radius:14px;padding:12px;margin:10px 0}
+#corp{padding:4px 16px calc(210px + env(safe-area-inset-bottom))}
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);background:var(--bara);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:10px;font-weight:600;color:var(--text2)}
+#nav button.activ{color:var(--tint)}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.card{background:var(--card);border-radius:14px;padding:14px;margin:12px 0}
+.card p{margin:8px 0 0}
+.card p + .btn{margin-top:10px}
 .rand{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .intre{justify-content:space-between}
-.cip{min-height:44px;padding:8px 14px;border-radius:22px;border:1px solid var(--gri);font-weight:600;font-size:15px;background:#0d100f}
-.cip.ales{background:var(--verde);color:var(--negru);border-color:var(--verde)}
-.cip.mic{min-height:36px;padding:4px 10px;font-size:13px}
-.btn{min-height:56px;border-radius:14px;padding:10px 14px;font-weight:800;font-size:17px;width:100%;background:#1b211f;border:1px solid var(--gri)}
-.btn.v{background:var(--verde);color:var(--negru);border-color:var(--verde)}
-.btn.r{background:var(--rosu);color:var(--negru);border-color:var(--rosu)}
-.btn.g{background:#2a322f}
-.btn.foto{background:#fff;color:#000}
+.cip{min-height:40px;padding:8px 16px;border-radius:20px;font-weight:500;font-size:15px;background:var(--fill)}
+.cip.ales{background:var(--tint);color:#fff}
+.cip.mic{min-height:40px;padding:4px 12px;font-size:14px}
+.x{flex:none;width:40px;height:40px;border-radius:50%;background:var(--fill);color:var(--text2);font-size:14px;font-weight:700}
+.tint{color:var(--tint)}
+.btn{min-height:50px;border-radius:14px;padding:10px 12px;font-weight:600;font-size:17px;width:100%;background:var(--fill);display:flex;align-items:center;justify-content:center;gap:8px}
+.trei .btn[data-a="ok"]{color:var(--verde2)}.trei .btn[data-a="pb"]{color:var(--rosu)}.btn[data-a="sterge"]{color:var(--rosu)}
+.btn.v,.trei .btn.v{background:var(--verde);color:#fff}
+.btn.r,.trei .btn.r{background:var(--rosu);color:#fff}
+.btn.g{background:var(--fill)}
+.btn.g[data-a="nu"]{background:var(--text2);color:var(--bg)}
+.btn.foto{background:var(--tint);color:#fff}
 .trei{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.trei .btn{font-size:16px;line-height:1.15}
 .doi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .grila{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.pct{position:relative;height:68px;border-radius:12px;background:#1b211f;border:2px solid var(--gri);font-weight:800;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.pct small{font-size:11px;font-weight:600;color:var(--text2)}
-.pct.ok{background:#0f3d14;border-color:var(--verde)}
-.pct.p1{background:#5a1d16;border-color:var(--rosu)}
-.pct.p2{background:#57430f;border-color:var(--galben)}
-.pct.p3{background:#143a57;border-color:var(--albastru)}
-.pct.nu{background:repeating-linear-gradient(45deg,#1b211f,#1b211f 6px,#2a322f 6px,#2a322f 12px);border-style:dashed}
-.pct .nrf{position:absolute;top:2px;right:5px;font-size:11px;color:var(--text)}
-.pct.curent{outline:3px solid #fff}
+.pct{position:relative;height:64px;border-radius:14px;background:var(--card);font-weight:600;font-size:17px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.pct small{font-size:11px;font-weight:500;color:var(--text2)}
+.pct.ok,.pct.p1,.pct.p3{color:#fff}.pct.ok small,.pct.p1 small,.pct.p3 small{color:rgba(255,255,255,.85)}
+.pct.ok{background:var(--verde)}
+.pct.p1{background:var(--rosu)}
+.pct.p2{background:var(--galben);color:#1C1C1E}.pct.p2 small{color:rgba(28,28,30,.75)}
+.pct.p3{background:var(--albastru)}
+.pct.nu{background:repeating-linear-gradient(45deg,var(--fill),var(--fill) 6px,var(--fill2) 6px,var(--fill2) 12px);color:var(--text2)}
+.pct .nrf{position:absolute;top:4px;right:5px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-size:10px;font-weight:700;line-height:16px}
+.pct.curent{box-shadow:0 0 0 3px var(--bg),0 0 0 6px var(--text)}
 .num{display:inline-flex;align-items:center;gap:4px}
-.num button{width:44px;height:44px;border-radius:10px;background:#1b211f;border:1px solid var(--gri);font-size:22px;font-weight:800}
+.num button{width:40px;height:40px;border-radius:10px;background:var(--fill);font-size:22px;font-weight:500;color:var(--tint)}
 .num b{min-width:26px;text-align:center}
-.eti{font-size:12px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase;margin:10px 0 4px}
-#foaie{position:fixed;left:0;right:0;bottom:60px;z-index:7;background:#151a18;border-top:2px solid var(--verde);border-radius:18px 18px 0 0;padding:12px 12px 14px;max-height:78vh;overflow:auto;display:none}
+.eti{font-size:13px;color:var(--text2);letter-spacing:.02em;text-transform:uppercase;margin:14px 4px 6px}
+.card > .eti:first-child{margin-top:0}
+#foaie{position:fixed;left:0;right:0;bottom:calc(56px + env(safe-area-inset-bottom));z-index:7;background:var(--foaie);border-top:.5px solid var(--sep);border-radius:18px 18px 0 0;box-shadow:var(--umbra);padding:8px 16px 16px;max-height:76vh;overflow:auto;display:none}
 #foaie.deschis{display:block}
-#foaie h3{margin:0;font-size:19px}
-.lista button{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;min-height:52px;padding:8px 12px;margin:6px 0;border-radius:12px;background:#1b211f;border:1px solid var(--gri);font-size:15px}
-.pr{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#000}
-.pr.p1{background:var(--rosu)}.pr.p2{background:var(--galben)}.pr.p3{background:var(--albastru)}
-.mini{display:flex;gap:6px;overflow-x:auto;padding:4px 0}
-.mini img{height:64px;border-radius:8px}
+#foaie h3{margin:0;font-size:22px;font-weight:700;letter-spacing:-.01em}
+#foaie h3 .mic{font-weight:400;letter-spacing:0}
+.maner{width:36px;height:5px;border-radius:3px;background:var(--fill2);margin:0 auto 10px}
+.lista{border-radius:12px;overflow:hidden;background:var(--fill);margin:8px 0}
+.lista button{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;min-height:50px;padding:10px 14px;font-size:16px;border-bottom:.5px solid var(--sep)}
+.lista button:last-child{border-bottom:0}
+.lista button.ales{background:var(--fill2);font-weight:600}
+.lista button.ales > span:first-child::before{content:"✓ ";color:var(--tint)}
+.pr{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:700;color:#fff}
+.pr.p1{background:var(--rosu)}.pr.p2{background:var(--galben);color:#1C1C1E}.pr.p3{background:var(--albastru)}
+.mini{display:flex;gap:6px;overflow-x:auto;padding:6px 0}
+.mini img{height:64px;border-radius:10px}
 .orizontal{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.orizontal,.mini,#foaie{scrollbar-width:none}.orizontal::-webkit-scrollbar,.mini::-webkit-scrollbar,#foaie::-webkit-scrollbar{display:none}
 .orizontal .cip{flex:none}
-.bifa{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:left;padding:12px;margin:6px 0;border-radius:12px;background:#1b211f;border:1px solid var(--gri);min-height:56px}
-.bifa.da{border-color:var(--verde);background:#0f3d14}
-.bifa i{flex:none;width:26px;height:26px;border-radius:7px;border:2px solid var(--text2);font-style:normal;display:grid;place-items:center;font-weight:900}
-.bifa.da i{background:var(--verde);color:#000;border-color:var(--verde)}
-.atentie{border-color:var(--galben)}
-input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(--gri);background:#0d100f;color:var(--text);font:inherit;padding:0 12px}
-.bara{height:8px;border-radius:4px;background:#1b211f;overflow:hidden}.bara i{display:block;height:100%;background:var(--verde)}
+.bifa{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:13px 14px;margin:8px 0;border-radius:12px;background:var(--card);min-height:52px}
+.card .bifa{background:var(--fill)}
+.bifa i{flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--text2);font-style:normal;display:grid;place-items:center;font-size:14px;font-weight:800}
+.bifa.da i{background:var(--verde);color:#fff;border-color:var(--verde)}
+.atentie{box-shadow:inset 0 0 0 1.5px var(--galben)}
+input[type=text]{width:100%;height:46px;border-radius:10px;border:0;background:var(--fill);color:var(--text);font:inherit;padding:0 12px}
+input:focus{outline:2px solid var(--tint)}
+.bara{height:4px;border-radius:2px;background:var(--fill);overflow:hidden;margin:0 4px}.bara i{display:block;height:100%;background:var(--verde)}
 .gri{color:var(--text2)}.mic{font-size:13px}
-.val{display:block;font-size:12px;color:var(--text2);letter-spacing:.06em;text-transform:uppercase}
-.val input{display:block;width:100%;height:52px;margin-top:4px;border-radius:10px;border:1px solid var(--gri);background:#0d100f;color:var(--text);font:800 20px system-ui;padding:0 12px}
+.val{display:block;font-size:13px;color:var(--text2)}
+.val input.rau{color:var(--rosu);box-shadow:inset 0 0 0 1.5px var(--rosu)}
+.val input{display:block;width:100%;height:52px;margin-top:4px;border-radius:10px;border:0;background:var(--fill);color:var(--text);font:600 22px -apple-system,system-ui,Roboto,sans-serif;padding:0 12px}
 </style>
 </head>
 <body>
@@ -73,7 +97,10 @@ input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(
 <div id="corp"></div>
 <div id="foaie"></div>
 <div id="nav">
-  <button data-tab="casa">Casa</button><button data-tab="tablou">Tablou</button><button data-tab="traseu">Traseu</button><button data-tab="export">Export</button>
+  <button data-tab="casa"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6.5 10v9.5h11V10"/><path d="M10 19.5v-5h4v5"/></svg><span>Casa</span></button>
+  <button data-tab="tablou"><svg viewBox="0 0 24 24"><rect x="5" y="3.5" width="14" height="17" rx="2.5"/><path d="M9 8v4M12 8v4M15 8v4M9 16h6"/></svg><span>Tablou</span></button>
+  <button data-tab="traseu"><svg viewBox="0 0 24 24"><path d="M4.5 7l1.8 1.8 3.2-3.3M4.5 15.5l1.8 1.8 3.2-3.3M13 7.5h6.5M13 16h6.5"/></svg><span>Traseu</span></button>
+  <button data-tab="export"><svg viewBox="0 0 24 24"><path d="M12 15V4M8.5 7.5 12 4l3.5 3.5"/><path d="M7.5 11h-1a2 2 0 0 0-2 2v5.5a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V13a2 2 0 0 0-2-2h-1"/></svg><span>Export</span></button>
 </div>
 <input id="cam" type="file" accept="image/*" capture="environment" hidden>
 <script>
@@ -81,8 +108,12 @@ input[type=text]{width:100%;height:48px;border-radius:10px;border:1px solid var(
 /* Pagina de teren pentru verificarea instalației electrice. Datele rămân pe telefon
    (localStorage pentru fișă, IndexedDB pentru poze). Nu trimite nimic nicăieri. */
 const CHEIE = "verificare_teren_v1";
-const VERSIUNE = "2026-12-28.1";   /* aceeași ca în sw.js */
+const VERSIUNE = "2026-12-29.1";   /* aceeași ca în sw.js */
 const TIPURI = {T:"Tablou / alimentare", P:"Priză", L:"Corp de iluminat", I:"Întrerupător", A:"Aparat fix", E:"Echipotențializare"};
+/* Felul elementului, pentru lista de probleme: cele trei puncte de alimentare au fiecare lista lor. */
+const CATEG = {T:"Tablou", B:"Branșament / contor", G:"Priza de pământ", P:"Priză", L:"Corp de iluminat", I:"Întrerupător", A:"Aparat fix", E:"Echipotențializare"};
+const categ = p => p.tip !== "T" ? p.tip : p.cod === "PP" ? "G" : p.cod === "BR" ? "B" : "T";
+const IC_CAM = `<svg viewBox="0 0 24 24"><path d="M4 8.5a2 2 0 0 1 2-2h1.6l1.2-1.8h6.4l1.2 1.8H18a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="12.8" r="3.4"/></svg>`;
 const SABLOANE = [
   ["Living","LIV",{P:6,L:4,I:3}],["Bucătărie","BUC",{P:8,L:3,I:2,A:3}],["Dormitor","D",{P:5,L:2,I:2}],
   ["Baie","B",{P:2,L:2,I:1,A:1,E:1}],["Hol","HOL",{P:2,L:2,I:2}],["Scară","SCA",{P:1,L:2,I:2}],
@@ -94,7 +125,7 @@ const DEMO = [["Hol parter","HOL",{P:2,L:2,I:2}],["Living","LIV",{P:8,L:5,I:3}],
   ["Scară","SCA",{P:1,L:2,I:2}],["Hol etaj","HE",{P:2,L:2,I:2}],["Dormitor 1","D1",{P:6,L:3,I:2}],["Dormitor 2","D2",{P:5,L:2,I:2}],
   ["Dormitor 3","D3",{P:5,L:2,I:2}],["Baie etaj","B2",{P:3,L:3,I:1,A:1,E:1}],["Dressing","DRS",{P:1,L:1,I:1}],
   ["Exterior","EXT",{P:4,L:4,I:1}],["Garaj","GAR",{P:4,L:2,I:1}]];
-/* Lista de constatări: id, text, tipuri de punct, prioritatea propusă. Remedierea și codul de manoperă
+/* Lista de constatări: id, text, felurile de element la care apare (literele din CATEG), prioritatea propusă. Remedierea și codul de manoperă
    le pune scriptul de raport (catalog_constatari.json), nu telefonul. */
 const CONST = [
   ["t-fara-ddr","Circuit de prize fără protecție diferențială","T",1],
@@ -105,8 +136,12 @@ const CONST = [
   ["t-nemarcat","Circuite nemarcate, fără schemă","T",3],
   ["t-fara-spd","Fără descărcător de supratensiuni","T",3],
   ["t-fara-afdd","Circuitele dormitoarelor fără AFDD","T",3],
-  ["pp-lipsa","Priza de pământ lipsește sau nu e accesibilă","T",1],
-  ["pp-coroziune","Conductorul de legare la pământ corodat sau slăbit","T",2],
+  ["pp-lipsa","Priza de pământ lipsește sau nu e accesibilă","G",1],
+  ["pp-coroziune","Conductorul de legare la pământ corodat sau slăbit","G",2],
+  ["br-incalzire","Urme de încălzire la bornele contorului sau ale protecției de branșament","B",1],
+  ["br-protectie","Protecția de branșament lipsește sau e improvizată","B",1],
+  ["br-coloana","Coloana de alimentare prea subțire pentru protecția din amonte","B",1],
+  ["br-cutie","Cutia contorului deteriorată, fără capac sau cu părți active accesibile","B",1],
   ["pz-ars","Priză cu urme de încălzire sau arsură","P",1],
   ["pz-pe-intrerupt","Conductorul de protecție întrerupt la priză","P",1],
   ["pz-fara-pe","Priză fără contact de protecție","P",2],
@@ -124,8 +159,15 @@ const CONST = [
   ["e-lipsa","Legătura de echipotențializare lipsește","E",2],
   ["e-slabita","Legătura de echipotențializare întreruptă sau slăbită","E",2],
   ["d-doza","Doză cu legături răsucite, izolate cu bandă","PLIAE",1],
-  ["d-izolatie","Conductor sau cablu cu izolația deteriorată","TPLIAE",1]
+  ["d-izolatie","Conductor sau cablu cu izolația deteriorată","TBPLIAE",1]
 ];
+function problemeDe(k){ return CONST.filter(c => c[2].includes(k)); }
+/* Problemele scrise de mine rămân în telefon de la o lucrare la alta: {text, prio, cat}; cat = literele felurilor la care apar. */
+const CHEIE_PB = "verificare_teren_probleme_v1";
+let PROPRII = (() => { try { const l = JSON.parse(localStorage.getItem(CHEIE_PB)); return Array.isArray(l) ? l.filter(x => x && typeof x.text === "string" && typeof x.cat === "string") : []; } catch(e){ return []; } })();
+function tineProprii(){ try { localStorage.setItem(CHEIE_PB, JSON.stringify(PROPRII)); } catch(e){} }
+function propriiDe(k){ return PROPRII.map((x, i) => [x, i]).filter(([x]) => x.cat.includes(k)); }
+let ciorna = null;   /* problema pe care o scriu acum: {text, prio, unde, cat} */
 const MOTIVE = ["Mobilă în față","Fără acces","Aparat care nu poate fi oprit","Ocupantul nu a fost de acord","Prea sus, fără scară","Alt motiv"];
 const ETAPE = [
   {id:"vizual", nume:"1 · Sosire și vizual", sub:"instalația rămâne sub tensiune; nu se desface nimic sub tensiune", bife:[
@@ -179,13 +221,15 @@ $("#cam").addEventListener("change", async e => { const f = e.target.files[0]; e
 
 /* ---------- casa ---------- */
 const punct = cod => S.puncte.find(p => p.cod === cod);
-const nr = t => { const x = parseFloat(String(t ?? "").replace(",", ".")); return isFinite(x) ? x : null; };
+const valid = t => /^[<>]?[ \t]*([0-9]+([.,][0-9]+)?|[.,][0-9]+)$/.test(String(t ?? ""));   /* aceeași formă o cere și scriptul de raport */
+const nr = t => valid(t) ? parseFloat(String(t).replace(/^[<>]?[ \t]*/, "").replace(",", ".")) : null;
 /* Priza de Zs a unui circuit: cea aleasă de mână; altfel cea cu R PE tastată cea mai mare (cea mai îndepărtată electric). */
 function prizaZs(circ){ const l = S.puncte.filter(p => p.tip === "P" && p.circ === circ), a = l.find(p => p.zs); if(a) return a;
   const mare = k => l.filter(p => nr((p.val || {})[k]) !== null).sort((x, y) => nr(y.val[k]) - nr(x.val[k]))[0];
   return mare("Zs") || (l.every(p => p.stare === "nu" || nr((p.val || {}).R) !== null) && mare("R")) || null; }
 function areDate(x){ return !!(x.stare || x.zs || x.poze.length || Object.keys(x.val || {}).length); }
-function areLucrare(){ return S.puncte.some(areDate) || S.circuite.some(c => c.dest || c.curba || c.In || c.sect || c.ddr) || Object.keys(S.sig).length > 0; }
+function fisaPlina(c){ return !!(c.dest || c.curba || c.In || c.sect || c.ddr || Object.keys(c.val || {}).length); }
+function areLucrare(){ return S.puncte.some(areDate) || S.circuite.some(fisaPlina) || Object.keys(S.sig).length > 0; }
 function alegeZs(p, da){ S.puncte.forEach(x => { if(x.circ === p.circ && x.tip === "P") delete x.zs; }); if(da) p.zs = true; }
 const aleCamerei = id => S.puncte.filter(p => p.cam === id);
 function prefixLiber(pref){ if(!S.camere.some(c => c.pref === pref)) { if(pref !== "D" && pref !== "B") return pref; }
@@ -201,7 +245,7 @@ function tablouInitial(){ if(S.camere.some(c => c.pref === "TG")) return; const 
   [["PP","Priza de pământ"],["BR","Branșament / contor"],["TG","Tablou general"]].forEach(([c, n]) => S.puncte.unshift({cod:c, cam:id, tip:"T", nume:n, circ:"", stare:"", const:[], motiv:"", nota:"", poze:[], t:""})); }
 function circuite(n){ while(S.circuite.length < n) S.circuite.push({cod:"C" + String(S.circuite.length + 1).padStart(2,"0"), dest:"", curba:"", In:"", sect:"", ddr:""});
   while(S.circuite.length > n){ const c = S.circuite[S.circuite.length - 1]; if(S.puncte.some(p => p.circ === c.cod)){ alert(c.cod + " are puncte legate."); break; }
-    if(c.dest || c.curba || c.In || c.sect || c.ddr){ alert(c.cod + " are fișa completată; nu îl șterg."); break; } S.circuite.pop(); } }
+    if(fisaPlina(c)){ alert(c.cod + " are fișa completată; nu îl șterg."); break; } S.circuite.pop(); } }
 function casaDemo(){ S = nou(); S.lucrare.id = "L-DEMO-001"; S.lucrare.alim = "Trifazat"; S.lucrare.schema = "TN-C-S"; tablouInitial();
   DEMO.forEach(([n, p, nr]) => adaugaCamera(n, p, nr, true)); circuite(20); S.sosire = acum(); salveaza(); }
 
@@ -224,7 +268,7 @@ function dCasa(){ $("#titlu").textContent = "Casa"; const L = S.lucrare;
   corp.innerHTML = h; $("#idl").onchange = e => { L.id = e.target.value.trim(); salveaza(); deseneaza(); }; }
 
 function dTablou(){ $("#titlu").textContent = "Tablou"; let h = `<div class="card rand intre"><b>Circuite</b><span class="num"><button data-a="cminus">−</button><b>${S.circuite.length}</b><button data-a="cplus">+</button></span></div>`;
-  S.circuite.forEach(c => { const gata = c.dest && c.In; h += `<button class="bifa ${gata ? "da" : ""}" data-a="circ" data-v="${c.cod}"><i>${gata ? "✓" : ""}</i><span><b>${c.cod}</b> ${esc(c.dest || "necompletat")}<br><span class="gri mic">${esc([c.curba + c.In, c.sect && c.sect + " mm²", c.ddr].filter(x => x && x !== "undefined").join(" · "))}</span></span></button>`; });
+  S.circuite.forEach(c => { const gata = c.dest && c.In; h += `<button class="bifa ${gata ? "da" : ""}" data-a="circ" data-v="${c.cod}"><i>${gata ? "✓" : ""}</i><span><b>${c.cod}</b> ${esc(c.dest || "necompletat")}<br><span class="gri mic">${esc([c.curba + c.In, c.sect && c.sect + " mm²", c.ddr, (c.val || {}).Riso && "izolație " + c.val.Riso + (valid(c.val.Riso) ? " MΩ" : " (scris greșit)"), (c.val || {}).RCD && "diferențial " + c.val.RCD + (valid(c.val.RCD) ? " ms" : " (scris greșit)")].filter(x => x && x !== "undefined").join(" · "))}</span></span></button>`; });
   corp.innerHTML = h; }
 
 function dTraseu(){ $("#titlu").textContent = "Traseu"; if(!S.camere.length){ corp.innerHTML = `<div class="card">Întâi fă casa, în fila „Casa”.</div>`; return; }
@@ -238,7 +282,7 @@ function dTraseu(){ $("#titlu").textContent = "Traseu"; if(!S.camere.length){ co
       (cu.length ? "" : `<p class="gri">Nicio priză nu are încă circuit.</p>`) + `</div></div>`; }
   S.camere.forEach(c => { const l = aleCamerei(c.id), v = l.filter(p => p.stare).length;
     h += `<h2>${esc(c.nume)} <span class="gri">${v}/${l.length}</span></h2><div class="bara"><i style="width:${l.length ? 100 * v / l.length : 0}%"></i></div><div class="grila" style="margin-top:8px">` +
-      l.map(p => `<button class="pct ${clasa(p)} ${p.cod === curent ? "curent" : ""}" data-a="pct" data-v="${p.cod}">${p.cod.includes("-") ? p.cod.split("-")[1] : p.cod}<small>${esc(p.circ || (p.nume ? "" : c.pref))}</small>${p.poze.length ? `<span class="nrf">📷${p.poze.length}</span>` : ""}</button>`).join("") + `</div>`; });
+      l.map(p => `<button class="pct ${clasa(p)} ${p.cod === curent ? "curent" : ""}" data-a="pct" data-v="${p.cod}">${p.cod.includes("-") ? p.cod.split("-")[1] : p.cod}<small>${esc(p.circ || (p.nume ? "" : c.pref))}</small>${p.poze.length ? `<span class="nrf">${p.poze.length}</span>` : ""}</button>`).join("") + `</div>`; });
   corp.innerHTML = h; }
 function clasa(p){ if(p.stare === "ok") return "ok"; if(p.stare === "nu") return "nu"; if(p.stare === "pb") return "p" + Math.min(...p.const.map(c => c.prio), 3); return ""; }
 
@@ -247,6 +291,8 @@ function dExport(){ $("#titlu").textContent = "Export"; const n = s => S.puncte.
   corp.innerHTML = `<div class="card"><div class="trei"><div><b style="font-size:26px">${n("ok")}</b><br><span class="gri mic">bine</span></div><div><b style="font-size:26px">${n("pb")}</b><br><span class="gri mic">cu probleme</span></div><div><b style="font-size:26px">${n("nu")}</b><br><span class="gri mic">nu s-a putut</span></div></div>
     <p class="${ram ? "" : "gri"}">${ram ? "Rămase nevăzute: " + ram + " puncte. Apar în raport la „nu s-a verificat”." : "Toate punctele au o stare."}</p>
     ${(() => { const f = S.puncte.filter(p => p.tip !== "T" && p.stare && p.stare !== "nu" && !p.circ).length; return f ? `<p>Puncte fără circuit: ${f}. În raport apar la „circuit neidentificat”.</p>` : ""; })()}</div>
+   <div class="card"><b>Valori notate pe telefon</b><p class="gri mic">${(() => { const cu = k => S.circuite.filter(c => valid((c.val || {})[k])).length, gresite = [...S.circuite, ...S.puncte].reduce((n, x) => n + Object.values(x.val || {}).filter(t => !valid(t)).length, 0), ddr = S.circuite.filter(c => c.ddr && c.ddr !== "Fără" && c.ddr !== "Comun pe grup").length;
+     return `Izolație notată la ${cu("Riso")} din ${S.circuite.length} circuite. Timp la diferențial notat la ${cu("RCD")} circuite; în fișa tabloului au diferențial propriu ${ddr}. Ce lipsește aici trebuie să vină din aparat; altfel apare în raport ca nemăsurat.` + (gresite ? ` Scrise greșit (nu sunt numere), de corectat: ${gresite}.` : ""); })()}</p></div>
    <div class="card"><b>Ceasul aparatului</b><p class="gri mic">Salvezi în aparat o măsurare pe obiectul „SINC” și apeși aici în aceeași clipă. Scriptul potrivește apoi orele telefonului cu ale aparatului.</p>
     <button class="btn g" data-a="sinc">Sincronizare acum</button><p class="gri mic">${sinc ? "Ultima: " + new Date(sinc.t).toLocaleTimeString("ro-RO") : "Nefăcută încă."}</p></div>
    <div class="card"><div class="doi"><button class="btn g" data-a="sosire">Sosire: ${ora(S.sosire)}</button><button class="btn g" data-a="plecare">Plecare: ${ora(S.plecare)}</button></div></div>
@@ -259,35 +305,55 @@ const ora = t => t ? new Date(t).toLocaleTimeString("ro-RO",{hour:"2-digit",minu
 function dFoaie(){ if(tab === "tablou" && panou.startsWith("circ:")) return dFoaieCircuit(panou.slice(5));
   const p = tab === "traseu" && curent ? punct(curent) : null; foaie.classList.toggle("deschis", !!p); if(!p) return;
   const cam = S.camere.find(c => c.id === p.cam);
-  let h = `<div class="rand intre"><h3>${p.cod} <span class="gri mic">${esc(p.nume || TIPURI[p.tip])} · ${esc(cam.nume)}</span></h3><button class="cip mic" data-a="inchide">închide</button></div>`;
-  if(panou === "pb"){ h += `<div class="eti">Ce ai găsit</div><div class="lista">` + CONST.filter(c => c[2].includes(p.tip)).map(c => `<button data-a="const" data-v="${c[0]}"><span>${c[1]}</span><span class="pr p${c[3]}">${c[3]}</span></button>`).join("") +
-      `<button data-a="alta"><span>Altă problemă (scriu eu)</span><span class="pr p2">2</span></button></div><button class="btn g" data-a="inapoi">Înapoi</button>`; }
+  let h = `<div class="maner"></div><div class="rand intre"><h3>${p.cod} <span class="gri mic">${esc(p.nume || TIPURI[p.tip])} · ${esc(cam.nume)}</span></h3><button class="x" data-a="inchide" aria-label="Închide">✕</button></div>`;
+  const k = categ(p), pusa = (id, text) => p.const.some(x => x.id === id && (id !== "alta" || x.text === text));
+  if(panou === "pb"){ h += `<div class="eti">Ce ai găsit · ${CATEG[k]}</div><div class="lista">` + problemeDe(k).map(c => `<button class="${pusa(c[0]) ? "ales" : ""}" data-a="const" data-v="${c[0]}"><span>${c[1]}</span><span class="pr p${c[3]}">${c[3]}</span></button>`).join("") +
+      propriiDe(k).map(([x, i]) => `<button class="${pusa("alta", x.text) ? "ales" : ""}" data-a="propria" data-v="${i}"><span>${esc(x.text)}<br><span class="gri mic">adăugată de mine</span></span><span class="pr p${x.prio}">${x.prio}</span></button>`).join("") +
+      p.const.map((c, i) => (c.id === "alta" ? propriiDe(k).some(([x]) => x.text === c.text) : problemeDe(k).some(x => x[0] === c.id)) ? "" : `<button class="ales" data-a="pscoate" data-v="${i}"><span>${esc(c.text)}<br><span class="gri mic">doar la acest punct · atinge ca să o scoți</span></span><span class="pr p${c.prio}">${c.prio}</span></button>`).join("") +
+      `<button data-a="alta"><span class="tint">＋ Altă problemă (scriu eu)</span></button></div><button class="btn g" data-a="inapoi">Înapoi</button>`; }
+  else if(panou === "alta"){ const d = ciorna;
+    h += `<div class="eti">Ce ai găsit, într-o propoziție</div><input type="text" id="atext" value="${esc(d.text)}" autocomplete="off" enterkeyhint="done">
+      <div class="eti">Prioritate</div><div class="rand">${[1, 2, 3].map(n => `<button class="cip ${d.prio === n ? "ales" : ""}" data-a="aprio" data-v="${n}">${n}</button>`).join("")}</div>
+      <div class="eti">Unde o mai vreau în listă</div><div class="rand">${[["aici", "Doar acest punct"], ["cat", "Felul acesta (" + CATEG[k] + ")"], ["multe", "Mai multe feluri"], ["toate", "Toate felurile"]].map(([v, n]) => `<button class="cip ${d.unde === v ? "ales" : ""}" data-a="aunde" data-v="${v}">${n}</button>`).join("")}</div>` +
+      (d.unde === "multe" ? `<div class="rand" style="margin-top:8px">${Object.entries(CATEG).map(([c, n]) => `<button class="cip mic ${d.cat.includes(c) ? "ales" : ""}" data-a="acat" data-v="${c}">${n}</button>`).join("")}</div>` : "") +
+      `<div class="doi" style="margin-top:14px"><button class="btn g" data-a="pb">Înapoi</button><button class="btn foto" data-a="aadauga">Adaugă</button></div>` +
+      (PROPRII.length ? `<div class="eti">Problemele mele din listă (atinge ca să scoți una)</div><div class="lista">${PROPRII.map((x, i) => `<button data-a="ascoate" data-v="${i}"><span>${esc(x.text)}<br><span class="gri mic">${x.cat.length === Object.keys(CATEG).length ? "toate felurile" : [...x.cat].map(c => CATEG[c]).join(", ")}</span></span><span class="pr p${x.prio}">${x.prio}</span></button>`).join("")}</div>` : ""); }
   else if(panou === "nu"){ h += `<div class="eti">De ce nu s-a putut</div><div class="rand">${cipuri(MOTIVE, p.motiv, "motiv")}</div><button class="btn g" style="margin-top:10px" data-a="inapoi">Înapoi</button>`; }
   else { if(p.tip !== "T" && S.circuite.length) h += `<div class="eti">Circuit${S.circ[p.tip] ? " (rămâne " + S.circ[p.tip] + " la acest fel de punct, până îl schimbi)" : ""}</div><div class="orizontal">${S.circuite.map(c => `<button class="cip mic ${p.circ === c.cod ? "ales" : ""}" data-a="pcirc" data-v="${c.cod}">${c.cod}</button>`).join("")}</div>`;
     if("PAE".includes(p.tip)){ const v = p.val || {}, z = p.tip === "P" && p.circ ? prizaZs(p.circ) : null;
       h += `<div class="doi" style="margin-top:10px"><label class="val">R PE (Ω), de pe ecran<input id="vR" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.R || "")}"></label>` +
         (p.tip === "E" ? "" : `<label class="val">Zs (Ω), la priza de Zs<input id="vZs" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.Zs || "")}"></label>`) + `</div>`;
       if(p.tip === "P" && p.circ) h += `<div class="rand" style="margin-top:8px"><button class="cip mic ${z === p ? "ales" : ""}" data-a="pzs">Priza de Zs a circuitului ${p.circ}</button>${z && z !== p && nr((z.val || {}).R) !== null ? `<span class="gri mic">R PE cea mai mare pe ${p.circ}: ${z.cod}, ${esc(z.val.R)} Ω</span>` : ""}</div>`; }
-    h += `<div class="trei" style="margin-top:10px"><button class="btn ${p.stare === "ok" ? "v" : ""}" data-a="ok">BINE</button><button class="btn ${p.stare === "pb" ? "r" : ""}" data-a="pb">PROBLEMĂ</button><button class="btn ${p.stare === "nu" ? "g" : ""}" data-a="nu">NU S-A PUTUT</button></div><p class="gri mic" style="margin:6px 0 0">Întâi salvezi măsurarea în aparat sau tastezi valoarea, apoi apeși aici.</p>`;
-    if(p.const.length) h += `<div class="lista">` + p.const.map((c, i) => `<button data-a="prio" data-v="${i}"><span>${esc(c.text)}<br><span class="gri mic">atinge ca să schimbi prioritatea · o scoți alegând-o încă o dată la „PROBLEMĂ”</span></span><span class="pr p${c.prio}">${c.prio}</span></button>`).join("") + `</div>`;
+    if(k === "G" || (p.val || {}).Re) h += `<div class="doi" style="margin-top:10px"><label class="val">Priza de pământ Re (Ω), de pe ecran<input id="vRe" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc((p.val || {}).Re || "")}"></label></div>`;
+    h += `<div class="trei" style="margin-top:10px"><button class="btn ${p.stare === "ok" ? "v" : ""}" data-a="ok">Bine</button><button class="btn ${p.stare === "pb" ? "r" : ""}" data-a="pb">Problemă</button><button class="btn ${p.stare === "nu" ? "g" : ""}" data-a="nu">Nu s-a putut</button></div><p class="gri mic" style="margin:6px 0 0">Întâi salvezi măsurarea în aparat sau tastezi valoarea, apoi apeși aici.</p>`;
+    if(p.const.length) h += `<div class="lista">` + p.const.map((c, i) => `<button data-a="prio" data-v="${i}"><span>${esc(c.text)}<br><span class="gri mic">atinge ca să schimbi prioritatea · o scoți alegând-o încă o dată la „Problemă”</span></span><span class="pr p${c.prio}">${c.prio}</span></button>`).join("") + `</div>`;
     if(p.stare === "nu") h += `<p class="gri">Motiv: ${esc(p.motiv)}</p>`;
-    h += `<div style="margin-top:8px"><button class="btn foto" data-a="foto">📷 POZĂ la ${p.cod}${p.poze.length ? " (" + p.poze.length + ")" : ""}</button></div><div class="mini" id="mini"></div>
-      <div class="doi" style="margin-top:8px"><button class="btn g" data-a="prec">◀ Anterior</button><button class="btn g" data-a="urm">Următor ▶</button></div>`; }
+    h += `<div style="margin-top:8px"><button class="btn foto" data-a="foto">${IC_CAM} Poză la ${p.cod}${p.poze.length ? " (" + p.poze.length + ")" : ""}</button></div><div class="mini" id="mini"></div>
+      <div class="doi" style="margin-top:8px"><button class="btn g" data-a="prec">‹ Anterior</button><button class="btn g" data-a="urm">Următor ›</button></div>`; }
   foaie.innerHTML = h;
-  for(const k of ["R", "Zs"]){ const el = $("#v" + k); if(!el) continue;
-    el.oninput = () => { p.val = p.val || {}; p.val[k] = el.value.trim(); if(!p.val[k]) delete p.val[k]; const b = foaie.querySelector('[data-a="pzs"]'); if(b) b.classList.toggle("ales", prizaZs(p.circ) === p); salveaza(); };
-    el.onkeydown = ev => { if(ev.key !== "Enter") return; el.blur(); if(k === "R" && !p.stare && nr(el.value) !== null){ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); } }; }
+  if(panou === "alta"){ const camp = $("#atext"); camp.oninput = () => { ciorna.text = camp.value; }; camp.onkeydown = ev => { if(ev.key === "Enter") camp.blur(); }; if(!ciorna.text) camp.focus(); }
+  for(const k of ["R", "Zs", "Re"]){ const el = $("#v" + k); if(!el) continue;
+    el.classList.toggle("rau", !!el.value && !valid(el.value));
+    el.oninput = () => { p.val = p.val || {}; p.val[k] = el.value.trim(); if(!p.val[k]) delete p.val[k]; el.classList.toggle("rau", !!p.val[k] && !valid(p.val[k])); const b = foaie.querySelector('[data-a="pzs"]'); if(b) b.classList.toggle("ales", prizaZs(p.circ) === p); salveaza(); };
+    el.onkeydown = ev => { if(ev.key !== "Enter") return; el.blur(); if(k === "R" && !p.stare && /^[0-9.,]/.test(el.value.trim()) && nr(el.value.trim()) !== null){   /* „>999” nu e „BINE” */ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); } }; }
   if(!panou && S.tastez && S.etapa === "fara" && p.tip === "P" && !p.stare && !(p.val || {}).R && $("#vR")) $("#vR").focus();
   if(!panou) p.poze.forEach(async id => { const b = await iaPoza(id); const m = $("#mini"); if(b && m){ const i = new Image(); i.src = URL.createObjectURL(b); m.appendChild(i); } }); }
-function dFoaieCircuit(cod){ const c = S.circuite.find(x => x.cod === cod); foaie.classList.add("deschis"); const i = S.circuite.indexOf(c);
-  foaie.innerHTML = `<div class="rand intre"><h3>${c.cod}</h3><button class="cip mic" data-a="inchide">închide</button></div>
+function dFoaieCircuit(cod){ const c = S.circuite.find(x => x.cod === cod); foaie.classList.add("deschis"); const i = S.circuite.indexOf(c), v = c.val || {};
+  foaie.innerHTML = `<div class="maner"></div><div class="rand intre"><h3>${c.cod}</h3><button class="x" data-a="inchide" aria-label="Închide">✕</button></div>
    ${i ? `<button class="btn g" style="margin-top:8px" data-a="lafel">La fel ca ${S.circuite[i - 1].cod}</button>` : ""}
    <div class="eti">Destinație</div><div class="rand">${cipuri(DEST, c.dest, "c_dest")}</div>
    <div class="eti">Protecție: curbă</div><div class="rand">${cipuri(CURBE, c.curba, "c_curba")}</div>
    <div class="eti">Curent nominal (A)</div><div class="rand">${cipuri(INURI, c.In, "c_In")}</div>
    <div class="eti">Secțiune (mm²)</div><div class="rand">${cipuri(SECT, c.sect, "c_sect")}</div>
    <div class="eti">Diferențial</div><div class="rand">${cipuri(DDR, c.ddr, "c_ddr")}</div>
-   <button class="btn v" style="margin-top:12px" data-a="curm">Următorul circuit ▶</button>`; }
+   <div class="eti">Măsurat pe ${c.cod}, de pe ecranul aparatului (dacă nu salvezi în aparat)</div>
+   <div class="doi"><label class="val">Izolație (MΩ)<input id="cRiso" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.Riso || "")}"></label>
+    <label class="val">Diferențial: timp la IΔn (ms)<input id="cRCD" inputmode="decimal" enterkeyhint="done" autocomplete="off" value="${esc(v.RCD || "")}"></label></div>
+   <div class="rand" style="margin-top:8px"><button class="cip mic ${String(v.Riso || "").startsWith(">") ? "ales" : ""}" data-a="cpeste">＞ izolația e peste scala aparatului</button></div>
+   <button class="btn v" style="margin-top:12px" data-a="curm">Următorul circuit ›</button>`;
+  for(const k of ["Riso", "RCD"]){ const el = $("#c" + k); el.classList.toggle("rau", !!el.value && !valid(el.value));
+    el.oninput = () => { c.val = c.val || {}; c.val[k] = el.value.trim(); if(!c.val[k]) delete c.val[k]; el.classList.toggle("rau", !!c.val[k] && !valid(c.val[k])); salveaza(); };
+    el.onkeydown = ev => { if(ev.key === "Enter") el.blur(); }; } }
 
 /* ---------- acțiuni ---------- */
 function alege(cod, auto){ curent = cod; panou = ""; const p = punct(cod); if(p && p.tip !== "T" && !p.circ && S.circ[p.tip]) p.circ = S.circ[p.tip]; log(cod, auto ? "auto" : "sel"); /* „auto” = trecerea singură după BINE */ salveaza(); deseneaza();
@@ -307,6 +373,8 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   else if(a === "cplus") circuite(S.circuite.length + 1); else if(a === "cminus") circuite(Math.max(0, S.circuite.length - 1));
   else if(a === "circ"){ panou = "circ:" + v; }
   else if(a.startsWith("c_")){ const c = S.circuite.find(x => x.cod === panou.slice(5)); c[a.slice(2)] = c[a.slice(2)] === v ? "" : v; }
+  else if(a === "cpeste"){ const c = S.circuite.find(x => x.cod === panou.slice(5)), t = String((c.val || {}).Riso || "");
+    if(!t){ alert("Scrie întâi valoarea de pe ecran, apoi apasă aici."); return; } c.val.Riso = t.startsWith(">") ? t.slice(1) : ">" + t; }
   else if(a === "lafel"){ const i = S.circuite.findIndex(x => x.cod === panou.slice(5)), o = S.circuite[i - 1]; Object.assign(S.circuite[i], {dest:o.dest, curba:o.curba, In:o.In, sect:o.sect, ddr:o.ddr}); }
   else if(a === "curm"){ const i = S.circuite.findIndex(x => x.cod === panou.slice(5)); panou = i + 1 < S.circuite.length ? "circ:" + S.circuite[i + 1].cod : ""; if(!panou) foaie.classList.remove("deschis"); }
   else if(a === "etapa"){ S.etapa = v; log("", "etapa " + v); }
@@ -320,7 +388,20 @@ document.addEventListener("click", async ev => { const b = ev.target.closest("[d
   else if(a === "ok"){ p.const = []; p.motiv = ""; stare(p, "ok"); inainte(); return; }
   else if(a === "pb") panou = "pb"; else if(a === "nu") panou = "nu";
   else if(a === "const"){ const c = CONST.find(x => x[0] === v), i = p.const.findIndex(x => x.id === v); if(i >= 0) p.const.splice(i, 1); else p.const.push({id:c[0], text:c[1], prio:c[3]}); p.motiv = ""; stare(p, p.const.length ? "pb" : ""); panou = ""; }
-  else if(a === "alta"){ const t = prompt("Ce ai găsit, într-o propoziție:"); if(t){ p.const.push({id:"alta", text:t.trim(), prio:2}); stare(p, "pb"); } panou = ""; }
+  else if(a === "propria"){ const x = PROPRII[+v], i = p.const.findIndex(c => c.id === "alta" && c.text === x.text); if(i >= 0) p.const.splice(i, 1); else p.const.push({id:"alta", text:x.text, prio:x.prio}); p.motiv = ""; stare(p, p.const.length ? "pb" : ""); panou = ""; }
+  else if(a === "pscoate"){ p.const.splice(+v, 1); stare(p, p.const.length ? "pb" : ""); panou = ""; }
+  else if(a === "alta"){ ciorna = {text:"", prio:2, unde:"cat", cat:categ(p)}; panou = "alta"; }
+  else if(a === "aprio") ciorna.prio = +v;
+  else if(a === "aunde") ciorna.unde = v;
+  else if(a === "acat"){ if(v !== categ(p)) ciorna.cat = ciorna.cat.includes(v) ? ciorna.cat.replace(v, "") : ciorna.cat + v; }   /* felul punctului rămâne mereu ales */
+  else if(a === "aadauga"){ const t = ciorna.text.trim(); if(!t){ alert("Scrie întâi ce ai găsit."); return; }
+    if(!p.const.some(c => c.id === "alta" && c.text === t)) p.const.push({id:"alta", text:t, prio:ciorna.prio});
+    if(ciorna.unde !== "aici"){ const cat = ciorna.unde === "toate" ? Object.keys(CATEG).join("") : ciorna.unde === "multe" ? ciorna.cat : categ(p), e = PROPRII.find(x => x.text === t);
+      if(e){ e.prio = ciorna.prio; e.cat = Object.keys(CATEG).filter(c => (e.cat + cat).includes(c)).join(""); }   /* scrisă a doua oară: felurile se adună, prioritatea e cea nouă */
+      else PROPRII.push({text:t, prio:ciorna.prio, cat});
+      tineProprii(); }
+    p.motiv = ""; stare(p, "pb"); panou = ""; ciorna = null; }
+  else if(a === "ascoate"){ if(!confirm("Scot din listă: „" + PROPRII[+v].text + "”? La punctele unde e deja pusă rămâne.")) return; PROPRII.splice(+v, 1); tineProprii(); }
   else if(a === "prio"){ const c = p.const[+v]; c.prio = c.prio % 3 + 1; }
   else if(a === "motiv"){ p.motiv = v; p.const = []; stare(p, "nu"); if(v === "Alt motiv"){ const t = prompt("Motivul:"); if(t) p.motiv = t.trim(); } inainte(); return; }
   else if(a === "foto"){ $("#cam").click(); return; }
